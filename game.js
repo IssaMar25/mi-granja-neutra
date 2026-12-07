@@ -13,7 +13,7 @@ let energia = 100;
 let energiaMax = 100;
 let parcelas = [];
 let inventarioSemillas = { semilla_basica: 5, semilla_rapida: 0, semilla_lenta: 0, semilla_maiz: 0 };
-let inventarioCosechas = {}; // Aquí guardamos lo cosechado
+let inventarioCosechas = {};
 let semillaSeleccionada = "semilla_basica";
 
 const granjaDiv = document.getElementById("granja");
@@ -100,7 +100,6 @@ function clickParcela(index) {
             alert("No tienes semillas o energía suficiente.");
         }
     } else if (p.estado === "lista") {
-        // Cosechar: añadir al inventario de cosechas
         const tipoCosecha = p.tipo;
         if (!inventarioCosechas[tipoCosecha]) inventarioCosechas[tipoCosecha] = 0;
         inventarioCosechas[tipoCosecha]++;
@@ -126,7 +125,7 @@ function tick() {
 
 // --- MERCADO ---
 function abrirMercado() {
-    const mercadoDiv = document.getElementById("mercado");
+    const panel = document.getElementById("panel-mercado");
     const listaDiv = document.getElementById("lista-cosechas");
     listaDiv.innerHTML = "";
     
@@ -136,23 +135,22 @@ function abrirMercado() {
         Object.keys(inventarioCosechas).forEach(tipo => {
             const cantidad = inventarioCosechas[tipo];
             const semilla = SEMILLAS[tipo];
-            // Precio fluctuante (simulado)
             const precio = Math.round(semilla.ganancia * (0.8 + Math.random() * 0.4));
             
             const itemDiv = document.createElement("div");
             itemDiv.style.margin = "10px 0";
             itemDiv.innerHTML = `
-                <span>${semilla.cosecha} x${cantidad} - Precio: ${precio}💰 c/u</span>
+                <span>${semilla.cosecha} x${cantidad} - Precio: ${precio}💰</span>
                 <button onclick="vender('${tipo}', ${precio})" style="margin-left:10px;">Vender</button>
             `;
             listaDiv.appendChild(itemDiv);
         });
     }
-    mercadoDiv.classList.remove("oculto");
+    panel.classList.remove("oculto");
 }
 
 function cerrarMercado() {
-    document.getElementById("mercado").classList.add("oculto");
+    document.getElementById("panel-mercado").classList.add("oculto");
 }
 
 function vender(tipo, precio) {
@@ -163,7 +161,7 @@ function vender(tipo, precio) {
         
         actualizarHUD();
         guardarPartida();
-        abrirMercado(); // Refrescar la lista
+        abrirMercado();
     }
 }
 // -----------------

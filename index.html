@@ -7,55 +7,57 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="juego">
-        <!-- HUD Superior -->
-        <div id="hud">
-            <div class="stat"><span class="icon">💰</span><span id="dinero">50</span></div>
-            <div class="stat"><span class="icon">⭐</span><span>Nivel <span id="nivel">1</span></span></div>
-            <div class="stat"><span class="icon">📊</span><span>XP: <span id="xp">0</span> / <span id="xp-max">150</span></span></div>
-            <div class="stat"><span class="icon">⚡</span><span>Energía: <span id="energia">100</span> / <span id="energia-max">100</span></span></div>
+    <!-- HUD Superior (fijo arriba) -->
+    <div id="hud">
+        <div class="stat"><span class="icon">💰</span><span id="dinero">50</span></div>
+        <div class="stat"><span class="icon">⭐</span><span>Nivel <span id="nivel">1</span></span></div>
+        <div class="stat"><span class="icon">📊</span><span>XP: <span id="xp">0</span> / <span id="xp-max">150</span></span></div>
+        <div class="stat"><span class="icon">⚡</span><span>Energía: <span id="energia">100</span> / <span id="energia-max">100</span></span></div>
+    </div>
+
+    <!-- Contenedor principal (izquierda: granja, derecha: mercado) -->
+    <div id="layout">
+        <!-- Zona central (granja + hotbar + botones) -->
+        <div id="zona-juego">
+            <div id="granja"></div>
+            
+            <div id="hotbar">
+                <div class="slot selected" data-tipo="semilla_basica">
+                    <span class="icono">🌱</span>
+                    <span class="cantidad" id="cant-semilla_basica">5</span>
+                </div>
+                <div class="slot" data-tipo="semilla_rapida">
+                    <span class="icono">🌿</span>
+                    <span class="cantidad" id="cant-semilla_rapida">0</span>
+                </div>
+                <div class="slot" data-tipo="semilla_lenta">
+                    <span class="icono">🌳</span>
+                    <span class="cantidad" id="cant-semilla_lenta">0</span>
+                </div>
+                <div class="slot" data-tipo="semilla_maiz">
+                    <span class="icono">🌽</span>
+                    <span class="cantidad" id="cant-semilla_maiz">0</span>
+                </div>
+            </div>
+
+            <div id="controles">
+                <button id="btnComprarBasica">Básica (10💰)</button>
+                <button id="btnComprarRapida">Rápida (20💰)</button>
+                <button id="btnComprarLenta">Lenta (50💰)</button>
+                <button id="btnComprarMaiz">Maíz (100💰)</button>
+                <button id="btnMercado">Abrir Mercado</button>
+                <button id="btnGuardar">Guardar</button>
+            </div>
         </div>
 
-        <!-- Granja -->
-        <div id="granja"></div>
-
-        <!-- Hotbar -->
-        <div id="hotbar">
-            <div class="slot selected" data-tipo="semilla_basica">
-                <span class="icono">🌱</span>
-                <span class="cantidad" id="cant-semilla_basica">5</span>
-            </div>
-            <div class="slot" data-tipo="semilla_rapida">
-                <span class="icono">🌿</span>
-                <span class="cantidad" id="cant-semilla_rapida">0</span>
-            </div>
-            <div class="slot" data-tipo="semilla_lenta">
-                <span class="icono">🌳</span>
-                <span class="cantidad" id="cant-semilla_lenta">0</span>
-            </div>
-            <div class="slot" data-tipo="semilla_maiz">
-                <span class="icono">🌽</span>
-                <span class="cantidad" id="cant-semilla_maiz">0</span>
-            </div>
-        </div>
-
-        <!-- Controles -->
-        <div id="controles">
-            <button id="btnComprarBasica">Básica (10💰)</button>
-            <button id="btnComprarRapida">Rápida (20💰)</button>
-            <button id="btnComprarLenta">Lenta (50💰)</button>
-            <button id="btnComprarMaiz">Maíz (100💰)</button>
-            <button id="btnMercado">Abrir Mercado</button>
-            <button id="btnGuardar">Guardar</button>
-        </div>
-
-        <!-- Panel del Mercado (oculto por defecto) -->
-        <div id="mercado" class="oculto">
+        <!-- Panel del Mercado (fijo a la derecha) -->
+        <div id="panel-mercado" class="oculto">
             <h2>Mercado</h2>
             <div id="lista-cosechas"></div>
             <button id="btnCerrarMercado">Cerrar</button>
         </div>
     </div>
+
     <script src="game.js"></script>
 </body>
 </html>

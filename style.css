@@ -2,19 +2,12 @@
     background-color: #2c2c2c;
     color: #f0f0f0;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
     margin: 0;
-}
-
-#juego {
+    padding: 20px;
+    height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 15px;
-    position: relative;
 }
 
 /* HUD */
@@ -25,6 +18,7 @@
     padding: 10px 20px;
     border-radius: 10px;
     border: 2px solid #444;
+    margin-bottom: 20px;
 }
 
 .stat {
@@ -39,6 +33,24 @@
 }
 
 .icon { font-size: 18px; }
+
+/* Layout principal */
+#layout {
+    display: flex;
+    gap: 20px;
+    width: 100%;
+    max-width: 1200px;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+/* Zona de juego */
+#zona-juego {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
 
 /* Granja */
 #granja {
@@ -125,20 +137,15 @@ button {
 button:hover { background-color: #45a049; }
 button:disabled { background-color: #777; cursor: not-allowed; }
 
-/* Mercado */
-.oculto { display: none; }
-#mercado {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+/* Mercado (panel lateral) */
+.oculto { display: none !important; }
+#panel-mercado {
     background: #1a1a1a;
     padding: 20px;
     border-radius: 10px;
     border: 3px solid #ffeb3b;
-    z-index: 100;
     width: 300px;
     text-align: center;
 }
-#mercado h2 { margin-top: 0; color: #ffeb3b; }
+#panel-mercado h2 { margin-top: 0; color: #ffeb3b; }
 #lista-cosechas { margin-bottom: 15px; }
