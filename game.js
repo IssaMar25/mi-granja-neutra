@@ -23,7 +23,6 @@ const xpSpan = document.getElementById("xp");
 const xpMaxSpan = document.getElementById("xp-max");
 const energiaSpan = document.getElementById("energia");
 const energiaMaxSpan = document.getElementById("energia-max");
-const btnGuardar = document.getElementById("btnGuardar");
 
 function initParcelas() {
     parcelas = [];
@@ -123,14 +122,18 @@ function tick() {
     if (cambios) { renderGranja(); guardarPartida(); }
 }
 
-// --- MERCADO ---
+// --- MERCADO EN PANEL DERECHO ---
 function abrirMercado() {
-    const panel = document.getElementById("panel-mercado");
-    const listaDiv = document.getElementById("lista-cosechas");
-    listaDiv.innerHTML = "";
+    const contenido = document.getElementById("contenido-panel");
+    const titulo = document.getElementById("titulo-panel");
+    const btnCerrar = document.getElementById("btnCerrarPanel");
+    
+    titulo.textContent = "Mercado";
+    contenido.innerHTML = "";
+    btnCerrar.classList.remove("oculto");
     
     if (Object.keys(inventarioCosechas).length === 0) {
-        listaDiv.innerHTML = "<p>No tienes nada que vender.</p>";
+        contenido.innerHTML = "<p>No tienes nada que vender.</p>";
     } else {
         Object.keys(inventarioCosechas).forEach(tipo => {
             const cantidad = inventarioCosechas[tipo];
@@ -139,18 +142,22 @@ function abrirMercado() {
             
             const itemDiv = document.createElement("div");
             itemDiv.style.margin = "10px 0";
+            itemDiv.style.borderBottom = "1px solid #444";
+            itemDiv.style.paddingBottom = "10px";
             itemDiv.innerHTML = `
-                <span>${semilla.cosecha} x${cantidad} - Precio: ${precio}💰</span>
-                <button onclick="vender('${tipo}', ${precio})" style="margin-left:10px;">Vender</button>
+                <div>${semilla.cosecha} x${cantidad}</div>
+                <div>Precio: ${precio}💰</div>
+                <button onclick="vender('${tipo}', ${precio})" style="margin-top:5px; width:100%;">Vender</button>
             `;
-            listaDiv.appendChild(itemDiv);
+            contenido.appendChild(itemDiv);
         });
     }
-    panel.classList.remove("oculto");
 }
 
 function cerrarMercado() {
-    document.getElementById("panel-mercado").classList.add("oculto");
+    document.getElementById("contenido-panel").innerHTML = "<p>Bienvenido. Selecciona una opción.</p>";
+    document.getElementById("titulo-panel").textContent = "Panel";
+    document.getElementById("btnCerrarPanel").classList.add("oculto");
 }
 
 function vender(tipo, precio) {
@@ -161,7 +168,7 @@ function vender(tipo, precio) {
         
         actualizarHUD();
         guardarPartida();
-        abrirMercado();
+        abrirMercado(); // Refrescar
     }
 }
 // -----------------
@@ -234,8 +241,8 @@ document.getElementById("btnComprarMaiz").addEventListener("click", () => {
 });
 
 document.getElementById("btnMercado").addEventListener("click", abrirMercado);
-document.getElementById("btnCerrarMercado").addEventListener("click", cerrarMercado);
-btnGuardar.addEventListener("click", guardarPartida);
+document.getElementById("btnCerrarPanel").addEventListener("click", cerrarMercado);
+document.getElementById("btnGuardar").addEventListener("click", guardarPartida);
 
 cargarPartida();
 setInterval(tick, 1000);

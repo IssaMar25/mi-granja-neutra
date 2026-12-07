@@ -1,55 +1,83 @@
- body {
-    background-color: #2c2c2c;
+ * { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    background-color: #2c2c2c; /* Fondo oscuro */
     color: #f0f0f0;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    margin: 0;
-    padding: 20px;
     height: 100vh;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    overflow: hidden; /* Evitar scroll */
 }
 
-/* HUD */
-#hud {
+/* --- HUD Superior --- */
+#hud-superior {
+    background: #1a1a1a;
+    border-bottom: 2px solid #444;
+    padding: 10px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 60px;
+    flex-shrink: 0;
+}
+
+.hud-izq, .hud-centro, .hud-der {
     display: flex;
     gap: 15px;
-    background: #1a1a1a;
-    padding: 10px 20px;
-    border-radius: 10px;
-    border: 2px solid #444;
-    margin-bottom: 20px;
+    align-items: center;
 }
 
 .stat {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 5px;
     font-size: 16px;
     font-weight: bold;
     background: #333;
-    padding: 5px 12px;
+    padding: 5px 10px;
     border-radius: 5px;
 }
 
-.icon { font-size: 18px; }
-
-/* Layout principal */
-#layout {
+/* --- Contenedor Principal --- */
+#contenedor-principal {
     display: flex;
-    gap: 20px;
+    flex: 1; /* Ocupa el resto del alto */
     width: 100%;
-    max-width: 1200px;
-    justify-content: center;
-    align-items: flex-start;
+    overflow: hidden;
 }
 
-/* Zona de juego */
-#zona-juego {
+/* Panel Izquierdo */
+#panel-izquierdo {
+    width: 60px;
+    background: #1a1a1a;
+    border-right: 2px solid #444;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 15px;
+    padding-top: 20px;
+    gap: 20px;
+    flex-shrink: 0;
+}
+
+.icono-menu {
+    font-size: 24px;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+}
+
+.icono-menu:hover { opacity: 1; }
+
+/* Zona Central */
+#zona-central {
+    flex: 1;
+    background: #4a3b2a; /* Fondo de tierra */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
 }
 
 /* Granja */
@@ -58,15 +86,15 @@
     grid-template-columns: repeat(5, 70px);
     grid-template-rows: repeat(5, 70px);
     gap: 4px;
-    background: #4a3b2a;
+    background: #5c4033;
     padding: 10px;
     border-radius: 10px;
     border: 3px solid #2e1f12;
 }
 
 .parcela {
-    background-color: #5c4033;
-    border: 2px solid #3e2723;
+    background-color: #3e2723;
+    border: 2px solid #2e1f12;
     border-radius: 4px;
     display: flex;
     justify-content: center;
@@ -77,12 +105,14 @@
     transition: background-color 0.2s;
 }
 
-.parcela:hover { background-color: #6d4c41; }
+.parcela:hover { background-color: #4e342e; }
 .parcela.creciendo { background-color: #7cb342; }
 .parcela.lista { background-color: #ffeb3b; box-shadow: 0 0 10px #ffeb3b; }
 
-/* Hotbar */
+/* Hotbar (sobre la granja, abajo) */
 #hotbar {
+    position: absolute;
+    bottom: 20px;
     display: flex;
     gap: 10px;
     background: #1a1a1a;
@@ -92,8 +122,8 @@
 }
 
 .slot {
-    width: 55px;
-    height: 55px;
+    width: 50px;
+    height: 50px;
     background: #333;
     border: 2px solid #555;
     border-radius: 8px;
@@ -105,7 +135,7 @@
 }
 
 .slot.selected { border-color: #ffeb3b; box-shadow: 0 0 10px #ffeb3b; }
-.slot .icono { font-size: 22px; }
+.slot .icono { font-size: 20px; }
 .slot .cantidad {
     position: absolute;
     bottom: 2px;
@@ -116,12 +146,49 @@
     text-shadow: 1px 1px 2px #000;
 }
 
-/* Controles */
-#controles {
+/* Panel Derecho */
+#panel-derecho {
+    width: 300px;
+    background: #1a1a1a;
+    border-left: 2px solid #444;
     display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+#titulo-panel {
+    background: #333;
+    padding: 10px;
+    text-align: center;
+    border-bottom: 2px solid #444;
+}
+
+#contenido-panel {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+}
+
+#btnCerrarPanel {
+    margin: 10px;
+    padding: 10px;
+    background: #c62828;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+/* Controles de Compra (abajo del todo) */
+#controles-compra {
+    background: #1a1a1a;
+    border-top: 2px solid #444;
+    padding: 10px;
+    display: flex;
     justify-content: center;
+    gap: 10px;
+    height: 60px;
+    flex-shrink: 0;
 }
 
 button {
@@ -137,15 +204,4 @@ button {
 button:hover { background-color: #45a049; }
 button:disabled { background-color: #777; cursor: not-allowed; }
 
-/* Mercado (panel lateral) */
 .oculto { display: none !important; }
-#panel-mercado {
-    background: #1a1a1a;
-    padding: 20px;
-    border-radius: 10px;
-    border: 3px solid #ffeb3b;
-    width: 300px;
-    text-align: center;
-}
-#panel-mercado h2 { margin-top: 0; color: #ffeb3b; }
-#lista-cosechas { margin-bottom: 15px; }
