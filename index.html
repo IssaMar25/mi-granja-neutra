@@ -33,14 +33,27 @@
                 <span class="icono">🌳</span>
                 <span class="cantidad" id="cant-semilla_lenta">0</span>
             </div>
+            <div class="slot" data-tipo="semilla_maiz">
+                <span class="icono">🌽</span>
+                <span class="cantidad" id="cant-semilla_maiz">0</span>
+            </div>
         </div>
 
         <!-- Controles -->
         <div id="controles">
-            <button id="btnComprarBasica">Comprar Básica (10💰)</button>
-            <button id="btnComprarRapida">Comprar Rápida (20💰)</button>
-            <button id="btnComprarLenta">Comprar Lenta (50💰)</button>
+            <button id="btnComprarBasica">Básica (10💰)</button>
+            <button id="btnComprarRapida">Rápida (20💰)</button>
+            <button id="btnComprarLenta">Lenta (50💰)</button>
+            <button id="btnComprarMaiz">Maíz (100💰)</button>
+            <button id="btnMercado">Abrir Mercado</button>
             <button id="btnGuardar">Guardar</button>
+        </div>
+
+        <!-- Panel del Mercado (oculto por defecto) -->
+        <div id="mercado" class="oculto">
+            <h2>Mercado</h2>
+            <div id="lista-cosechas"></div>
+            <button id="btnCerrarMercado">Cerrar</button>
         </div>
     </div>
     <script src="game.js"></script>
