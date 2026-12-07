@@ -1,11 +1,9 @@
- // Configuración de semillas
-const SEMILLAS = {
-    semilla_basica: { nombre: "Semilla Básica", coste: 10, tiempo: 10000, ganancia: 25, xp: 10, emoji: "🌱" },
-    semilla_rapida: { nombre: "Semilla Rápida", coste: 20, tiempo: 5000, ganancia: 40, xp: 15, emoji: "🌿" },
-    semilla_lenta: { nombre: "Semilla Lenta", coste: 50, tiempo: 30000, ganancia: 100, xp: 30, emoji: "🌳" }
+ const SEMILLAS = {
+    semilla_basica: { nombre: "Básica", coste: 10, tiempo: 10000, ganancia: 25, xp: 10, emoji: "🌱" },
+    semilla_rapida: { nombre: "Rápida", coste: 20, tiempo: 5000, ganancia: 40, xp: 15, emoji: "🌿" },
+    semilla_lenta: { nombre: "Lenta", coste: 50, tiempo: 30000, ganancia: 100, xp: 30, emoji: "🌳" }
 };
 
-// Estado del juego
 let dinero = 50;
 let nivel = 1;
 let xp = 0;
@@ -16,7 +14,6 @@ let parcelas = [];
 let inventarioSemillas = { semilla_basica: 5, semilla_rapida: 0, semilla_lenta: 0 };
 let semillaSeleccionada = "semilla_basica";
 
-// Referencias al DOM
 const granjaDiv = document.getElementById("granja");
 const dineroSpan = document.getElementById("dinero");
 const nivelSpan = document.getElementById("nivel");
@@ -26,7 +23,6 @@ const energiaSpan = document.getElementById("energia");
 const energiaMaxSpan = document.getElementById("energia-max");
 const btnGuardar = document.getElementById("btnGuardar");
 
-// Inicializar parcelas
 function initParcelas() {
     parcelas = [];
     for (let i = 0; i < 25; i++) {
@@ -34,7 +30,6 @@ function initParcelas() {
     }
 }
 
-// Renderizar la granja
 function renderGranja() {
     granjaDiv.innerHTML = "";
     parcelas.forEach((p, index) => {
@@ -43,35 +38,25 @@ function renderGranja() {
         if (p.estado === "creciendo") div.classList.add("creciendo");
         if (p.estado === "lista") div.classList.add("lista");
         
-        if (p.estado === "creciendo") {
-            div.textContent = SEMILLAS[p.tipo].emoji;
-        } else if (p.estado === "lista") {
-            div.textContent = SEMILLAS[p.tipo].emoji; // Podría ser un emoji de cosecha
-        }
+        if (p.estado === "creciendo") div.textContent = SEMILLAS[p.tipo].emoji;
+        else if (p.estado === "lista") div.textContent = "🌾";
         
         div.addEventListener("click", () => clickParcela(index));
         granjaDiv.appendChild(div);
     });
 }
 
-// Renderizar hotbar
 function renderHotbar() {
     Object.keys(SEMILLAS).forEach(tipo => {
         const cantSpan = document.getElementById(`cant-${tipo}`);
         if (cantSpan) cantSpan.textContent = inventarioSemillas[tipo];
     });
-    
-    // Actualizar selección visual
     document.querySelectorAll(".slot").forEach(slot => {
-        if (slot.dataset.tipo === semillaSeleccionada) {
-            slot.classList.add("selected");
-        } else {
-            slot.classList.remove("selected");
-        }
+        if (slot.dataset.tipo === semillaSeleccionada) slot.classList.add("selected");
+        else slot.classList.remove("selected");
     });
 }
 
-// Actualizar HUD
 function actualizarHUD() {
     dineroSpan.textContent = dinero;
     nivelSpan.textContent = nivel;
@@ -80,13 +65,11 @@ function actualizarHUD() {
     energiaSpan.textContent = energia;
     energiaMaxSpan.textContent = energiaMax;
     
-    // Deshabilitar botones de compra si no hay dinero
     document.getElementById("btnComprarBasica").disabled = dinero < SEMILLAS.semilla_basica.coste;
     document.getElementById("btnComprarRapida").disabled = dinero < SEMILLAS.semilla_rapida.coste;
     document.getElementById("btnComprarLenta").disabled = dinero < SEMILLAS.semilla_lenta.coste;
 }
 
-// Añadir XP
 function ganarXP(cantidad) {
     xp += cantidad;
     if (xp >= xpMax) {
@@ -94,12 +77,11 @@ function ganarXP(cantidad) {
         nivel++;
         xpMax = Math.round(150 * Math.pow(nivel, 2.4));
         energia = energiaMax;
-        alert(`¡Subiste al nivel ${nivel}! Energía restaurada.`);
+        alert(`¡Subiste al nivel ${nivel}!`);
     }
     actualizarHUD();
 }
 
-// Click en parcela
 function clickParcela(index) {
     const p = parcelas[index];
     if (p.estado === "vacia") {
@@ -115,7 +97,7 @@ function clickParcela(index) {
             actualizarHUD();
             guardarPartida();
         } else {
-            alert("No tienes semillas de ese tipo o energía suficiente.");
+            alert("No tienes semillas o energía suficiente.");
         }
     } else if (p.estado === "lista") {
         // Cosechar
@@ -131,7 +113,6 @@ function clickParcela(index) {
     }
 }
 
-// Comprobar crecimiento
 function tick() {
     let cambios = false;
     parcelas.forEach((p) => {
@@ -140,21 +121,14 @@ function tick() {
             cambios = true;
         }
     });
-    if (cambios) {
-        renderGranja();
-        guardarPartida();
-    }
+    if (cambios) { renderGranja(); guardarPartida(); }
 }
 
-// Guardar partida
 function guardarPartida() {
-    const estado = {
-        dinero, nivel, xp, xpMax, energia, energiaMax, parcelas, inventarioSemillas, semillaSeleccionada
-    };
+    const estado = { dinero, nivel, xp, xpMax, energia, energiaMax, parcelas, inventarioSemillas, semillaSeleccionada };
     localStorage.setItem("miGranjaNeutra", JSON.stringify(estado));
 }
 
-// Cargar partida
 function cargarPartida() {
     const guardado = localStorage.getItem("miGranjaNeutra");
     if (guardado) {
@@ -176,7 +150,6 @@ function cargarPartida() {
     actualizarHUD();
 }
 
-// Eventos de selección de hotbar
 document.querySelectorAll(".slot").forEach(slot => {
     slot.addEventListener("click", () => {
         semillaSeleccionada = slot.dataset.tipo;
@@ -184,14 +157,11 @@ document.querySelectorAll(".slot").forEach(slot => {
     });
 });
 
-// Eventos de compra
 document.getElementById("btnComprarBasica").addEventListener("click", () => {
     if (dinero >= SEMILLAS.semilla_basica.coste) {
         dinero -= SEMILLAS.semilla_basica.coste;
         inventarioSemillas.semilla_basica++;
-        actualizarHUD();
-        renderHotbar();
-        guardarPartida();
+        actualizarHUD(); renderHotbar(); guardarPartida();
     }
 });
 
@@ -199,9 +169,7 @@ document.getElementById("btnComprarRapida").addEventListener("click", () => {
     if (dinero >= SEMILLAS.semilla_rapida.coste) {
         dinero -= SEMILLAS.semilla_rapida.coste;
         inventarioSemillas.semilla_rapida++;
-        actualizarHUD();
-        renderHotbar();
-        guardarPartida();
+        actualizarHUD(); renderHotbar(); guardarPartida();
     }
 });
 
@@ -209,15 +177,11 @@ document.getElementById("btnComprarLenta").addEventListener("click", () => {
     if (dinero >= SEMILLAS.semilla_lenta.coste) {
         dinero -= SEMILLAS.semilla_lenta.coste;
         inventarioSemillas.semilla_lenta++;
-        actualizarHUD();
-        renderHotbar();
-        guardarPartida();
+        actualizarHUD(); renderHotbar(); guardarPartida();
     }
 });
 
-// Guardar manual
 btnGuardar.addEventListener("click", guardarPartida);
 
-// Iniciar
 cargarPartida();
 setInterval(tick, 1000);
