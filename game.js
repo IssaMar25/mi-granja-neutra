@@ -38,8 +38,12 @@ function renderGranja() {
         if (p.estado === "creciendo") div.classList.add("creciendo");
         if (p.estado === "lista") div.classList.add("lista");
         
-        if (p.estado === "creciendo") div.textContent = SEMILLAS[p.tipo].emoji;
-        else if (p.estado === "lista") div.textContent = "🌾";
+        if (p.estado === "creciendo") {
+            div.textContent = SEMILLAS[p.tipo].emoji;
+        } else if (p.estado === "lista") {
+            // Si está lista, mostramos el emoji de la semilla original
+            div.textContent = p.tipo ? SEMILLAS[p.tipo].emoji : "🌾";
+        }
         
         div.addEventListener("click", () => clickParcela(index));
         granjaDiv.appendChild(div);
@@ -84,8 +88,9 @@ function ganarXP(cantidad) {
 
 function clickParcela(index) {
     const p = parcelas[index];
+    
+    // Si está vacía, plantar
     if (p.estado === "vacia") {
-        // Plantar
         if (inventarioSemillas[semillaSeleccionada] > 0 && energia >= 10) {
             inventarioSemillas[semillaSeleccionada]--;
             energia -= 10;
@@ -99,10 +104,21 @@ function clickParcela(index) {
         } else {
             alert("No tienes semillas o energía suficiente.");
         }
-    } else if (p.estado === "lista") {
-        // Cosechar
+    } 
+    // Si está lista, cosechar
+    else if (p.estado === "lista") {
+        // Verificamos que tipo existe antes de usarlo
+        if (!p.tipo || !SEMILLAS[p.tipo]) {
+            // Si no hay tipo, reseteamos la parcela por seguridad
+            p.estado = "vacia";
+            p.tipo = null;
+            renderGranja();
+            return;
+        }
+        
         const ganancia = SEMILLAS[p.tipo].ganancia;
         const xpGanada = SEMILLAS[p.tipo].xp;
+        
         p.estado = "vacia";
         p.tipo = null;
         dinero += ganancia;
