@@ -1,7 +1,8 @@
  const SEMILLAS = {
-    semilla_basica: { nombre: "Básica", coste: 10, tiempo: 10000, ganancia: 25, xp: 10, emoji: "🌱" },
-    semilla_rapida: { nombre: "Rápida", coste: 20, tiempo: 5000, ganancia: 40, xp: 15, emoji: "🌿" },
-    semilla_lenta: { nombre: "Lenta", coste: 50, tiempo: 30000, ganancia: 100, xp: 30, emoji: "🌳" }
+    semilla_basica: { nombre: "Básica", coste: 10, tiempo: 10000, ganancia: 25, xp: 10, emoji: "🌱", cosecha: "🥕" },
+    semilla_rapida: { nombre: "Rápida", coste: 20, tiempo: 5000, ganancia: 40, xp: 15, emoji: "🌿", cosecha: "🥬" },
+    semilla_lenta: { nombre: "Lenta", coste: 50, tiempo: 30000, ganancia: 100, xp: 30, emoji: "🌳", cosecha: "🍎" },
+    semilla_maiz: { nombre: "Maíz", coste: 100, tiempo: 45000, ganancia: 200, xp: 50, emoji: "🌽", cosecha: "🌽" }
 };
 
 let dinero = 50;
@@ -11,7 +12,8 @@ let xpMax = 150;
 let energia = 100;
 let energiaMax = 100;
 let parcelas = [];
-let inventarioSemillas = { semilla_basica: 5, semilla_rapida: 0, semilla_lenta: 0 };
+let inventarioSemillas = { semilla_basica: 5, semilla_rapida: 0, semilla_lenta: 0, semilla_maiz: 0 };
+let inventarioCosechas = {}; // Aquí guardamos lo cosechado
 let semillaSeleccionada = "semilla_basica";
 
 const granjaDiv = document.getElementById("granja");
@@ -38,12 +40,8 @@ function renderGranja() {
         if (p.estado === "creciendo") div.classList.add("creciendo");
         if (p.estado === "lista") div.classList.add("lista");
         
-        if (p.estado === "creciendo") {
-            div.textContent = SEMILLAS[p.tipo].emoji;
-        } else if (p.estado === "lista") {
-            // Si está lista, mostramos el emoji de la semilla original
-            div.textContent = p.tipo ? SEMILLAS[p.tipo].emoji : "🌾";
-        }
+        if (p.estado === "creciendo") div.textContent = SEMILLAS[p.tipo].emoji;
+        else if (p.estado === "lista") div.textContent = SEMILLAS[p.tipo].cosecha;
         
         div.addEventListener("click", () => clickParcela(index));
         granjaDiv.appendChild(div);
@@ -53,7 +51,7 @@ function renderGranja() {
 function renderHotbar() {
     Object.keys(SEMILLAS).forEach(tipo => {
         const cantSpan = document.getElementById(`cant-${tipo}`);
-        if (cantSpan) cantSpan.textContent = inventarioSemillas[tipo];
+        if (cantSpan) cantSpan.textContent = inventarioSemillas[tipo] || 0;
     });
     document.querySelectorAll(".slot").forEach(slot => {
         if (slot.dataset.tipo === semillaSeleccionada) slot.classList.add("selected");
@@ -72,6 +70,7 @@ function actualizarHUD() {
     document.getElementById("btnComprarBasica").disabled = dinero < SEMILLAS.semilla_basica.coste;
     document.getElementById("btnComprarRapida").disabled = dinero < SEMILLAS.semilla_rapida.coste;
     document.getElementById("btnComprarLenta").disabled = dinero < SEMILLAS.semilla_lenta.coste;
+    document.getElementById("btnComprarMaiz").disabled = dinero < SEMILLAS.semilla_maiz.coste;
 }
 
 function ganarXP(cantidad) {
@@ -89,7 +88,6 @@ function ganarXP(cantidad) {
 function clickParcela(index) {
     const p = parcelas[index];
     
-    // Si está vacía, plantar
     if (p.estado === "vacia") {
         if (inventarioSemillas[semillaSeleccionada] > 0 && energia >= 10) {
             inventarioSemillas[semillaSeleccionada]--;
@@ -97,32 +95,18 @@ function clickParcela(index) {
             p.estado = "creciendo";
             p.tipo = semillaSeleccionada;
             p.tiempoFin = Date.now() + SEMILLAS[semillaSeleccionada].tiempo;
-            renderGranja();
-            renderHotbar();
-            actualizarHUD();
-            guardarPartida();
+            renderGranja(); renderHotbar(); actualizarHUD(); guardarPartida();
         } else {
             alert("No tienes semillas o energía suficiente.");
         }
-    } 
-    // Si está lista, cosechar
-    else if (p.estado === "lista") {
-        // Verificamos que tipo existe antes de usarlo
-        if (!p.tipo || !SEMILLAS[p.tipo]) {
-            // Si no hay tipo, reseteamos la parcela por seguridad
-            p.estado = "vacia";
-            p.tipo = null;
-            renderGranja();
-            return;
-        }
-        
-        const ganancia = SEMILLAS[p.tipo].ganancia;
-        const xpGanada = SEMILLAS[p.tipo].xp;
+    } else if (p.estado === "lista") {
+        // Cosechar: añadir al inventario de cosechas
+        const tipoCosecha = p.tipo;
+        if (!inventarioCosechas[tipoCosecha]) inventarioCosechas[tipoCosecha] = 0;
+        inventarioCosechas[tipoCosecha]++;
         
         p.estado = "vacia";
         p.tipo = null;
-        dinero += ganancia;
-        ganarXP(xpGanada);
         renderGranja();
         actualizarHUD();
         guardarPartida();
@@ -140,8 +124,52 @@ function tick() {
     if (cambios) { renderGranja(); guardarPartida(); }
 }
 
+// --- MERCADO ---
+function abrirMercado() {
+    const mercadoDiv = document.getElementById("mercado");
+    const listaDiv = document.getElementById("lista-cosechas");
+    listaDiv.innerHTML = "";
+    
+    if (Object.keys(inventarioCosechas).length === 0) {
+        listaDiv.innerHTML = "<p>No tienes nada que vender.</p>";
+    } else {
+        Object.keys(inventarioCosechas).forEach(tipo => {
+            const cantidad = inventarioCosechas[tipo];
+            const semilla = SEMILLAS[tipo];
+            // Precio fluctuante (simulado)
+            const precio = Math.round(semilla.ganancia * (0.8 + Math.random() * 0.4));
+            
+            const itemDiv = document.createElement("div");
+            itemDiv.style.margin = "10px 0";
+            itemDiv.innerHTML = `
+                <span>${semilla.cosecha} x${cantidad} - Precio: ${precio}💰 c/u</span>
+                <button onclick="vender('${tipo}', ${precio})" style="margin-left:10px;">Vender</button>
+            `;
+            listaDiv.appendChild(itemDiv);
+        });
+    }
+    mercadoDiv.classList.remove("oculto");
+}
+
+function cerrarMercado() {
+    document.getElementById("mercado").classList.add("oculto");
+}
+
+function vender(tipo, precio) {
+    if (inventarioCosechas[tipo] > 0) {
+        inventarioCosechas[tipo]--;
+        dinero += precio;
+        if (inventarioCosechas[tipo] === 0) delete inventarioCosechas[tipo];
+        
+        actualizarHUD();
+        guardarPartida();
+        abrirMercado(); // Refrescar la lista
+    }
+}
+// -----------------
+
 function guardarPartida() {
-    const estado = { dinero, nivel, xp, xpMax, energia, energiaMax, parcelas, inventarioSemillas, semillaSeleccionada };
+    const estado = { dinero, nivel, xp, xpMax, energia, energiaMax, parcelas, inventarioSemillas, inventarioCosechas, semillaSeleccionada };
     localStorage.setItem("miGranjaNeutra", JSON.stringify(estado));
 }
 
@@ -156,7 +184,8 @@ function cargarPartida() {
         energia = estado.energia || 100;
         energiaMax = estado.energiaMax || 100;
         parcelas = estado.parcelas;
-        inventarioSemillas = estado.inventarioSemillas || { semilla_basica: 5, semilla_rapida: 0, semilla_lenta: 0 };
+        inventarioSemillas = estado.inventarioSemillas || { semilla_basica: 5, semilla_rapida: 0, semilla_lenta: 0, semilla_maiz: 0 };
+        inventarioCosechas = estado.inventarioCosechas || {};
         semillaSeleccionada = estado.semillaSeleccionada || "semilla_basica";
     } else {
         initParcelas();
@@ -166,6 +195,7 @@ function cargarPartida() {
     actualizarHUD();
 }
 
+// Eventos
 document.querySelectorAll(".slot").forEach(slot => {
     slot.addEventListener("click", () => {
         semillaSeleccionada = slot.dataset.tipo;
@@ -197,6 +227,16 @@ document.getElementById("btnComprarLenta").addEventListener("click", () => {
     }
 });
 
+document.getElementById("btnComprarMaiz").addEventListener("click", () => {
+    if (dinero >= SEMILLAS.semilla_maiz.coste) {
+        dinero -= SEMILLAS.semilla_maiz.coste;
+        inventarioSemillas.semilla_maiz++;
+        actualizarHUD(); renderHotbar(); guardarPartida();
+    }
+});
+
+document.getElementById("btnMercado").addEventListener("click", abrirMercado);
+document.getElementById("btnCerrarMercado").addEventListener("click", cerrarMercado);
 btnGuardar.addEventListener("click", guardarPartida);
 
 cargarPartida();
