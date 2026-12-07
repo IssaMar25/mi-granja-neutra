@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -7,15 +7,35 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <!-- HUD Superior -->
     <div id="hud">
-        <span>💰 Dinero: <span id="dinero">0</span></span>
-        <span>🌱 Semillas: <span id="semillas">5</span></span>
+        <div class="stat">
+            <span class="icon">💰</span>
+            <span id="dinero">50</span>
+        </div>
+        <div class="stat">
+            <span class="icon">⭐</span>
+            <span>Nivel <span id="nivel">1</span></span>
+        </div>
+        <div class="stat">
+            <span class="icon">📊</span>
+            <span>XP: <span id="xp">0</span> / <span id="xp-max">150</span></span>
+        </div>
+        <div class="stat">
+            <span class="icon">⚡</span>
+            <span>Energía: <span id="energia">100</span> / <span id="energia-max">100</span></span>
+        </div>
     </div>
+
+    <!-- Granja -->
     <div id="granja"></div>
+
+    <!-- Controles -->
     <div id="controles">
-        <button id="btnPlantar">Plantar semilla (10💰)</button>
+        <button id="btnPlantar">Comprar semilla (10💰)</button>
         <button id="btnGuardar">Guardar partida</button>
     </div>
+
     <script src="game.js"></script>
 </body>
 </html>
