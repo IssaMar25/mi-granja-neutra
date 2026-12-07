@@ -7,53 +7,42 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- HUD Superior -->
-    <div id="hud">
-        <div class="stat">
-            <span class="icon">💰</span>
-            <span id="dinero">50</span>
+    <div id="juego">
+        <!-- HUD Superior -->
+        <div id="hud">
+            <div class="stat"><span class="icon">💰</span><span id="dinero">50</span></div>
+            <div class="stat"><span class="icon">⭐</span><span>Nivel <span id="nivel">1</span></span></div>
+            <div class="stat"><span class="icon">📊</span><span>XP: <span id="xp">0</span> / <span id="xp-max">150</span></span></div>
+            <div class="stat"><span class="icon">⚡</span><span>Energía: <span id="energia">100</span> / <span id="energia-max">100</span></span></div>
         </div>
-        <div class="stat">
-            <span class="icon">⭐</span>
-            <span>Nivel <span id="nivel">1</span></span>
+
+        <!-- Granja -->
+        <div id="granja"></div>
+
+        <!-- Hotbar -->
+        <div id="hotbar">
+            <div class="slot selected" data-tipo="semilla_basica">
+                <span class="icono">🌱</span>
+                <span class="cantidad" id="cant-semilla_basica">5</span>
+            </div>
+            <div class="slot" data-tipo="semilla_rapida">
+                <span class="icono">🌿</span>
+                <span class="cantidad" id="cant-semilla_rapida">0</span>
+            </div>
+            <div class="slot" data-tipo="semilla_lenta">
+                <span class="icono">🌳</span>
+                <span class="cantidad" id="cant-semilla_lenta">0</span>
+            </div>
         </div>
-        <div class="stat">
-            <span class="icon">📊</span>
-            <span>XP: <span id="xp">0</span> / <span id="xp-max">150</span></span>
-        </div>
-        <div class="stat">
-            <span class="icon">⚡</span>
-            <span>Energía: <span id="energia">100</span> / <span id="energia-max">100</span></span>
+
+        <!-- Controles -->
+        <div id="controles">
+            <button id="btnComprarBasica">Comprar Básica (10💰)</button>
+            <button id="btnComprarRapida">Comprar Rápida (20💰)</button>
+            <button id="btnComprarLenta">Comprar Lenta (50💰)</button>
+            <button id="btnGuardar">Guardar</button>
         </div>
     </div>
-
-    <!-- Granja -->
-    <div id="granja"></div>
-
-    <!-- Hotbar -->
-    <div id="hotbar">
-        <div class="slot selected" data-tipo="semilla_basica">
-            <span class="icono">🌱</span>
-            <span class="cantidad" id="cant-semilla_basica">5</span>
-        </div>
-        <div class="slot" data-tipo="semilla_rapida">
-            <span class="icono">🌿</span>
-            <span class="cantidad" id="cant-semilla_rapida">0</span>
-        </div>
-        <div class="slot" data-tipo="semilla_lenta">
-            <span class="icono">🌳</span>
-            <span class="cantidad" id="cant-semilla_lenta">0</span>
-        </div>
-    </div>
-
-    <!-- Controles -->
-    <div id="controles">
-        <button id="btnComprarBasica">Comprar Semilla Básica (10💰)</button>
-        <button id="btnComprarRapida">Comprar Semilla Rápida (20💰)</button>
-        <button id="btnComprarLenta">Comprar Semilla Lenta (50💰)</button>
-        <button id="btnGuardar">Guardar partida</button>
-    </div>
-
     <script src="game.js"></script>
 </body>
 </html>
