@@ -5,7 +5,11 @@
     semilla_maiz: { nombre: "Maíz", coste: 100, tiempo: 45000, ganancia: 200, xp: 50, emoji: "🌽", cosecha: "🌽" }
 };
 
-let dinero = 50;
+const FILAS = 7;
+const COLUMNAS = 7;
+const COSTE_DESBLOQUEO_PARCELA = 500; // Coste para desbloquear una parcela
+
+let dinero = 500; // Empezamos con más dinero para probar
 let nivel = 1;
 let xp = 0;
 let xpMax = 150;
@@ -24,23 +28,38 @@ const xpMaxSpan = document.getElementById("xp-max");
 const energiaSpan = document.getElementById("energia");
 const energiaMaxSpan = document.getElementById("energia-max");
 
+// Inicializar parcelas (Algunas bloqueadas)
 function initParcelas() {
     parcelas = [];
-    for (let i = 0; i < 25; i++) {
-        parcelas.push({ estado: "vacia", tiempoFin: 0, tipo: null });
+    let totalParcelas = FILAS * COLUMNAS;
+    for (let i = 0; i < totalParcelas; i++) {
+        // Las primeras 9 parcelas (centro) están desbloqueadas. El resto bloqueadas.
+        let bloqueada = i >= 9; 
+        parcelas.push({ estado: "vacia", tiempoFin: 0, tipo: null, bloqueada: bloqueada });
     }
 }
 
 function renderGranja() {
     granjaDiv.innerHTML = "";
+    // Ajustar el grid dinámicamente
+    granjaDiv.style.gridTemplateColumns = `repeat(${COLUMNAS}, 1fr)`;
+    granjaDiv.style.gridTemplateRows = `repeat(${FILAS}, 1fr)`;
+    
     parcelas.forEach((p, index) => {
         const div = document.createElement("div");
         div.classList.add("parcela");
-        if (p.estado === "creciendo") div.classList.add("creciendo");
-        if (p.estado === "lista") div.classList.add("lista");
         
-        if (p.estado === "creciendo") div.textContent = SEMILLAS[p.tipo].emoji;
-        else if (p.estado === "lista") div.textContent = SEMILLAS[p.tipo].cosecha;
+        if (p.bloqueada) {
+            div.classList.add("bloqueada");
+            div.textContent = "🔒";
+            div.title = `Desbloquear por ${COSTE_DESBLOQUEO_PARCELA}💰`;
+        } else {
+            if (p.estado === "creciendo") div.classList.add("creciendo");
+            if (p.estado === "lista") div.classList.add("lista");
+            
+            if (p.estado === "creciendo") div.textContent = SEMILLAS[p.tipo].emoji;
+            else if (p.estado === "lista") div.textContent = SEMILLAS[p.tipo].cosecha;
+        }
         
         div.addEventListener("click", () => clickParcela(index));
         granjaDiv.appendChild(div);
@@ -87,6 +106,23 @@ function ganarXP(cantidad) {
 function clickParcela(index) {
     const p = parcelas[index];
     
+    // 1. Si la parcela está bloqueada
+    if (p.bloqueada) {
+        if (dinero >= COSTE_DESBLOQUEO_PARCELA) {
+            if (confirm(`¿Desbloquear esta parcela por ${COSTE_DESBLOQUEO_PARCELA}💰?`)) {
+                dinero -= COSTE_DESBLOQUEO_PARCELA;
+                p.bloqueada = false;
+                renderGranja();
+                actualizarHUD();
+                guardarPartida();
+            }
+        } else {
+            alert("No tienes suficiente dinero para desbloquear esta parcela.");
+        }
+        return;
+    }
+
+    // 2. Si la parcela está vacía
     if (p.estado === "vacia") {
         if (inventarioSemillas[semillaSeleccionada] > 0 && energia >= 10) {
             inventarioSemillas[semillaSeleccionada]--;
@@ -98,7 +134,9 @@ function clickParcela(index) {
         } else {
             alert("No tienes semillas o energía suficiente.");
         }
-    } else if (p.estado === "lista") {
+    } 
+    // 3. Si la parcela está lista
+    else if (p.estado === "lista") {
         const tipoCosecha = p.tipo;
         if (!inventarioCosechas[tipoCosecha]) inventarioCosechas[tipoCosecha] = 0;
         inventarioCosechas[tipoCosecha]++;
@@ -114,7 +152,7 @@ function clickParcela(index) {
 function tick() {
     let cambios = false;
     parcelas.forEach((p) => {
-        if (p.estado === "creciendo" && Date.now() >= p.tiempoFin) {
+        if (!p.bloqueada && p.estado === "creciendo" && Date.now() >= p.tiempoFin) {
             p.estado = "lista";
             cambios = true;
         }
@@ -188,7 +226,10 @@ function cargarPartida() {
         xpMax = estado.xpMax || 150;
         energia = estado.energia || 100;
         energiaMax = estado.energiaMax || 100;
-        parcelas = estado.parcelas;
+        parcelas = estado.parcelas || [];
+        // Si la partida guardada no tiene 49 parcelas (porque cambiamos el tamaño), reiniciamos
+        if (parcelas.length !== FILAS * COLUMNAS) initParcelas();
+        
         inventarioSemillas = estado.inventarioSemillas || { semilla_basica: 5, semilla_rapida: 0, semilla_lenta: 0, semilla_maiz: 0 };
         inventarioCosechas = estado.inventarioCosechas || {};
         semillaSeleccionada = estado.semillaSeleccionada || "semilla_basica";

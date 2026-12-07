@@ -1,13 +1,13 @@
  * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-    background-color: #2c2c2c; /* Fondo oscuro */
+    background-color: #2c2c2c;
     color: #f0f0f0;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     height: 100vh;
     display: flex;
     flex-direction: column;
-    overflow: hidden; /* Evitar scroll */
+    overflow: hidden;
 }
 
 /* --- HUD Superior --- */
@@ -42,7 +42,7 @@ body {
 /* --- Contenedor Principal --- */
 #contenedor-principal {
     display: flex;
-    flex: 1; /* Ocupa el resto del alto */
+    flex: 1;
     width: 100%;
     overflow: hidden;
 }
@@ -69,38 +69,43 @@ body {
 
 .icono-menu:hover { opacity: 1; }
 
-/* Zona Central */
+/* Zona Central (Granja) */
 #zona-central {
     flex: 1;
-    background: #4a3b2a; /* Fondo de tierra */
+    background: #4a3b2a;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     position: relative;
+    padding: 20px;
 }
 
 /* Granja */
 #granja {
     display: grid;
-    grid-template-columns: repeat(5, 70px);
-    grid-template-rows: repeat(5, 70px);
-    gap: 4px;
+    /* El grid se ajusta por JS, pero dejamos un fallback */
+    grid-template-columns: repeat(7, 1fr);
+    grid-template-rows: repeat(7, 1fr);
+    gap: 6px;
     background: #5c4033;
-    padding: 10px;
+    padding: 15px;
     border-radius: 10px;
     border: 3px solid #2e1f12;
+    width: 100%;
+    max-width: 650px;
+    aspect-ratio: 1 / 1;
 }
 
 .parcela {
     background-color: #3e2723;
     border: 2px solid #2e1f12;
-    border-radius: 4px;
+    border-radius: 6px;
     display: flex;
     justify-content: center;
     align-items: center;
     cursor: pointer;
-    font-size: 28px;
+    font-size: 1.5rem;
     user-select: none;
     transition: background-color 0.2s;
 }
@@ -109,21 +114,33 @@ body {
 .parcela.creciendo { background-color: #7cb342; }
 .parcela.lista { background-color: #ffeb3b; box-shadow: 0 0 10px #ffeb3b; }
 
-/* Hotbar (sobre la granja, abajo) */
+/* Estilo para parcelas bloqueadas */
+.parcela.bloqueada {
+    background-color: #2c2c2c;
+    border: 2px dashed #555;
+    color: #777;
+}
+
+.parcela.bloqueada:hover {
+    background-color: #3a3a3a;
+    border-color: #ffeb3b;
+    color: #ffeb3b;
+}
+
+/* Hotbar */
 #hotbar {
-    position: absolute;
-    bottom: 20px;
+    margin-top: 20px;
     display: flex;
-    gap: 10px;
+    gap: 15px;
     background: #1a1a1a;
-    padding: 8px;
+    padding: 10px;
     border-radius: 10px;
     border: 2px solid #444;
 }
 
 .slot {
-    width: 50px;
-    height: 50px;
+    width: 60px;
+    height: 60px;
     background: #333;
     border: 2px solid #555;
     border-radius: 8px;
@@ -135,12 +152,12 @@ body {
 }
 
 .slot.selected { border-color: #ffeb3b; box-shadow: 0 0 10px #ffeb3b; }
-.slot .icono { font-size: 20px; }
+.slot .icono { font-size: 24px; }
 .slot .cantidad {
     position: absolute;
     bottom: 2px;
     right: 5px;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: bold;
     color: #fff;
     text-shadow: 1px 1px 2px #000;
