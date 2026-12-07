@@ -30,9 +30,27 @@
     <!-- Granja -->
     <div id="granja"></div>
 
+    <!-- Hotbar -->
+    <div id="hotbar">
+        <div class="slot selected" data-tipo="semilla_basica">
+            <span class="icono">🌱</span>
+            <span class="cantidad" id="cant-semilla_basica">5</span>
+        </div>
+        <div class="slot" data-tipo="semilla_rapida">
+            <span class="icono">🌿</span>
+            <span class="cantidad" id="cant-semilla_rapida">0</span>
+        </div>
+        <div class="slot" data-tipo="semilla_lenta">
+            <span class="icono">🌳</span>
+            <span class="cantidad" id="cant-semilla_lenta">0</span>
+        </div>
+    </div>
+
     <!-- Controles -->
     <div id="controles">
-        <button id="btnPlantar">Comprar semilla (10💰)</button>
+        <button id="btnComprarBasica">Comprar Semilla Básica (10💰)</button>
+        <button id="btnComprarRapida">Comprar Semilla Rápida (20💰)</button>
+        <button id="btnComprarLenta">Comprar Semilla Lenta (50💰)</button>
         <button id="btnGuardar">Guardar partida</button>
     </div>
 
