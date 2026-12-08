@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mi Granja Neutra</title>
-    <link rel="stylesheet" href="style.css?v=20261208g">
+    <link rel="stylesheet" href="style.css?v=20261208i">
 </head>
 <body>
     <!-- Barra Superior (HUD) -->
@@ -45,33 +45,10 @@
                 <div id="npcs-visitantes"></div>
             </div>
 
-            <!-- Hotbar -->
-            <div id="hotbar">
-                <div class="slot selected" data-tipo="semilla_basica">
-                    <span class="icono"><img src="assets/semillas/celdas/zanahoria-1.png" alt="Semilla básica"></span>
-                    <span class="cantidad" id="cant-semilla_basica">5</span>
-                </div>
-                <div class="slot" data-tipo="semilla_rapida">
-                    <span class="icono"><img src="assets/semillas/celdas/lechuga-1.png" alt="Semilla rápida"></span>
-                    <span class="cantidad" id="cant-semilla_rapida">0</span>
-                </div>
-                <div class="slot" data-tipo="semilla_lenta">
-                    <span class="icono"><img src="assets/semillas/celdas/manzano-1.png" alt="Semilla lenta"></span>
-                    <span class="cantidad" id="cant-semilla_lenta">0</span>
-                </div>
-                <div class="slot" data-tipo="semilla_maiz">
-                    <span class="icono"><img src="assets/semillas/celdas/maiz-1.png" alt="Semilla de maíz"></span>
-                    <span class="cantidad" id="cant-semilla_maiz">0</span>
-                </div>
-                <div class="slot" data-tipo="regadera" title="Regadera: haz clic en una semilla sembrada para regarla">
-                    <span class="icono">💧</span>
-                </div>
-                <div class="slot" data-tipo="cesta" title="Cesta: haz clic en una planta lista para recogerla">
-                    <span class="icono">🧺</span>
-                </div>
-                <div class="slot" data-tipo="mano" title="Mano: arrastra mercado, casa y árboles">
-                    <span class="icono">✋</span>
-                </div>
+            <!-- Barra inferior: el cofre flota a la izquierda; la barra solo tiene casillas equipables (las rellena game.js) -->
+            <div id="barra-inferior">
+                <button id="cofre" class="cofre" title="Cofre: aquí guardas y equipas tus objetos">🧰</button>
+                <div id="hotbar"></div>
             </div>
         </div>
 
@@ -102,8 +79,8 @@
         <button id="btnComprarMaiz">Comprar Maíz (100💰)</button>
     </div>
 
-    <script src="game.js?v=20261208g"></script>
-    <script src="npcs.js?v=20261208g"></script>
-    <script src="edificios.js?v=20261208g"></script>
+    <script src="game.js?v=20261208i"></script>
+    <script src="npcs.js?v=20261208i"></script>
+    <script src="edificios.js?v=20261208i"></script>
 </body>
 </html>

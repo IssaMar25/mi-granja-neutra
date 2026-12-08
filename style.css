@@ -144,11 +144,19 @@ body {
 }
 
 /* Hotbar - Fija en la parte inferior de la zona central */
-#hotbar {
+/* Barra inferior: cofre (flotando, no es una casilla) y barra de casillas, centrados abajo */
+#barra-inferior {
     position: absolute;
     bottom: 10px;
     left: 50%;
     transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 5;
+    pointer-events: auto;
+}
+#hotbar {
     display: flex;
     gap: 10px;
     background: rgba(20, 20, 20, 0.9);
@@ -173,6 +181,68 @@ body {
 }
 
 .slot.selected { border-color: #ffeb3b; box-shadow: 0 0 10px #ffeb3b; }
+.slot.vacio { opacity: 0.4; border-style: dashed; }
+
+/* Cofre: objeto fijo, no equipable */
+.cofre,
+.cofre:hover {
+    width: 50px;
+    height: 50px;
+    padding: 0;
+    font-size: 26px;
+    background-color: rgba(51, 51, 51, 0.9);
+    border: 2px solid #8b6a3a;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.cofre:hover { box-shadow: 0 0 10px #d4a548; }
+
+/* Panel del cofre: fondo sólido, contenido grande y con desplazamiento */
+#panel-derecho.panel-cofre {
+    background: #2a1e14;
+    border: 3px solid #8b6a3a;
+    border-radius: 12px;
+    aspect-ratio: auto;
+    width: min(340px, 90vw);
+    height: min(560px, 80vh);
+}
+#panel-derecho.panel-cofre #titulo-panel { top: 3%; height: 8%; }
+#panel-derecho.panel-cofre #contenido-panel {
+    top: 14%;
+    left: 5%;
+    width: 90%;
+    height: 72%;
+    color: #f3e6c8;
+}
+#panel-derecho.panel-cofre #btnCerrarPanel { top: auto; bottom: 3%; left: 35%; }
+
+/* Contenido del cofre (dentro del panel derecho) */
+.ayuda-cofre { font-size: 13px; margin: 4px 0 8px; color: #f3e6c8; }
+.item-cofre .item-nombre,
+.item-cosecha .item-nombre { white-space: nowrap; }
+.item-cofre small,
+.item-cosecha small { white-space: nowrap; }
+.grupo-cofre { margin-bottom: 10px; }
+.grupo-cofre h4 { margin: 4px 0; }
+.item-cofre,
+.item-cofre:hover {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin: 3px 0;
+    text-align: left;
+}
+.item-cofre.seleccionado { outline: 2px solid #ffeb3b; }
+.item-cosecha { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+.item-cosecha small,
+.item-cofre small { margin-left: auto; font-size: 12px; }
+.item-img { width: 30px; height: 30px; object-fit: contain; flex-shrink: 0; }
+.item-emoji { width: 30px; text-align: center; font-size: 22px; flex-shrink: 0; }
+.acciones-cofre { display: flex; gap: 8px; margin-top: 8px; }
 .slot .icono { font-size: 20px; }
 /* Semillas: imagen centrada, a su tamaño natural de celda, reducida solo en pantalla */
 .slot .icono img { display: block; width: 42px; height: 42px; object-fit: contain; pointer-events: none; }

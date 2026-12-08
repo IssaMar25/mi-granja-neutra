@@ -25,6 +25,22 @@ let parcelas = [];
 let inventarioSemillas = { semilla_basica: 5, semilla_rapida: 0, semilla_lenta: 0, semilla_maiz: 0 };
 let inventarioCosechas = {};
 let semillaSeleccionada = "semilla_basica";
+
+// BARRA (hotbar) Y COFRE. La barra tiene HOTBAR_SLOTS casillas y solo admite semillas
+// (con al menos 1 unidad) y herramientas. El cofre guarda todo, equipado o no.
+const HOTBAR_SLOTS = 7;
+const HERRAMIENTAS = {
+    regadera: { nombre: "Regadera", icono: "💧", titulo: "Regadera: haz clic en una semilla sembrada para regarla" },
+    cesta: { nombre: "Cesta", icono: "🧺", titulo: "Cesta: haz clic en una planta lista para recogerla" },
+    mano: { nombre: "Mano", icono: "✋", titulo: "Mano: arrastra mercado, casa y árboles" }
+};
+const NOMBRE_COSECHA = { semilla_basica: "Zanahorias", semilla_rapida: "Lechugas", semilla_lenta: "Manzanas", semilla_maiz: "Maíz" };
+function defaultHotbar() {
+    return ["semilla_basica", "regadera", "cesta", "mano", null, null, null];
+}
+let hotbar = defaultHotbar();
+let cofreSeleccionado = null;
+let cofreAbierto = false;
 // ESCENA. Todo lo que va sobre el fondo se coloca en coordenadas de la imagen de fondo
 // (assets/fondo-bosque.jpg, 1376x768). El fondo se muestra "cover", así que cada punto
 // de la imagen se convierte a píxeles de la ventana con escena(). Resultado: cada objeto
@@ -101,16 +117,121 @@ function renderGranja() {
     });
 }
 
+function esSemilla(id) { return Boolean(SEMILLAS[id]); }
+function estaEquipado(id) { return hotbar.includes(id); }
+
+// Equipar: pasa un objeto del cofre a la primera casilla libre de la barra
+function equipar(id) {
+    if (!id || estaEquipado(id)) return;
+    if (esSemilla(id) && !(inventarioSemillas[id] > 0)) return;
+    const libre = hotbar.indexOf(null);
+    if (libre < 0) { alert("La barra está llena: desequipa algo primero."); return; }
+    hotbar[libre] = id;
+    renderHotbar(); guardarPartida();
+}
+
+// Desequipar: quita el objeto de la barra y vuelve al cofre
+function desequipar(id) {
+    const i = hotbar.indexOf(id);
+    if (i < 0) return;
+    hotbar[i] = null;
+    if (semillaSeleccionada === id) semillaSeleccionada = null;
+    renderHotbar(); guardarPartida();
+}
+
+// Cuando se acaban las unidades de una semilla, su casilla queda libre
+function quitarDeBarra(id) {
+    const i = hotbar.indexOf(id);
+    if (i >= 0) hotbar[i] = null;
+    if (semillaSeleccionada === id) semillaSeleccionada = null;
+}
+
+// Al cargar: solo se mantienen las casillas válidas (semillas con unidades y herramientas)
+function hotbarGuardada(estado) {
+    const h = Array.isArray(estado.hotbar) && estado.hotbar.length === HOTBAR_SLOTS
+        ? estado.hotbar
+        : defaultHotbar();
+    return h.map(id => {
+        if (!id) return null;
+        if (esSemilla(id)) return inventarioSemillas[id] > 0 ? id : null;
+        if (HERRAMIENTAS[id]) return id;
+        return null;
+    });
+}
+
 function renderHotbar() {
+    const cont = document.getElementById("hotbar");
+    cont.innerHTML = "";
+    hotbar.forEach(id => {
+        const slot = document.createElement("div");
+        slot.className = "slot";
+        if (!id) {
+            slot.classList.add("vacio");
+        } else if (esSemilla(id)) {
+            slot.innerHTML = `<span class="icono">${imgSemilla(id, 1, "")}</span><span class="cantidad">${inventarioSemillas[id] || 0}</span>`;
+            slot.title = `Semilla ${SEMILLAS[id].nombre}`;
+        } else {
+            slot.innerHTML = `<span class="icono">${HERRAMIENTAS[id].icono}</span>`;
+            slot.title = HERRAMIENTAS[id].titulo;
+        }
+        if (id && id === semillaSeleccionada) slot.classList.add("selected");
+        slot.addEventListener("click", () => {
+            if (!id) return;
+            semillaSeleccionada = id;
+            renderHotbar();
+        });
+        cont.appendChild(slot);
+    });
     document.body.classList.toggle("modo-mano", semillaSeleccionada === "mano");
-    Object.keys(SEMILLAS).forEach(tipo => {
-        const cantSpan = document.getElementById(`cant-${tipo}`);
-        if (cantSpan) cantSpan.textContent = inventarioSemillas[tipo] || 0;
+    renderCofre();
+}
+
+// --- COFRE (inventario) ---
+function abrirCofre() {
+    abrirPanel("Cofre", htmlCofre());
+}
+
+function renderCofre() {
+    if (!cofreAbierto) return;
+    document.getElementById("contenido-panel").innerHTML = htmlCofre();
+}
+
+function htmlCofre() {
+    const fila = (id, icono, nombre, detalle) => {
+        const sel = cofreSeleccionado === id ? " seleccionado" : "";
+        const det = detalle ? detalle + " · " : "";
+        const estado = estaEquipado(id) ? "En la barra" : "En el cofre";
+        return `<button class="item-cofre${sel}" data-id="${id}">${icono}<span class="item-nombre">${nombre}</span><small>${det}${estado}</small></button>`;
+    };
+
+    let semillas = "";
+    Object.keys(SEMILLAS).forEach(id => {
+        const n = inventarioSemillas[id] || 0;
+        if (n > 0) semillas += fila(id, imgSemilla(id, 1, "item-img"), `Semilla ${SEMILLAS[id].nombre}`, `x${n}`);
     });
-    document.querySelectorAll(".slot").forEach(slot => {
-        if (slot.dataset.tipo === semillaSeleccionada) slot.classList.add("selected");
-        else slot.classList.remove("selected");
-    });
+    const herramientas = Object.keys(HERRAMIENTAS)
+        .map(id => fila(id, `<span class="item-emoji">${HERRAMIENTAS[id].icono}</span>`, HERRAMIENTAS[id].nombre, ""))
+        .join("");
+    const cosechas = Object.keys(inventarioCosechas)
+        .map(id => `<div class="item-cosecha">${imgSemilla(id, 3, "item-img")}<span class="item-nombre">${NOMBRE_COSECHA[id] || id}</span><small>x${inventarioCosechas[id]}</small></div>`)
+        .join("");
+
+    const sel = cofreSeleccionado;
+    const barraLlena = !hotbar.includes(null);
+    const puedeEquipar = Boolean(sel) && !estaEquipado(sel) && !barraLlena && (!esSemilla(sel) || inventarioSemillas[sel] > 0);
+    const puedeDesequipar = Boolean(sel) && estaEquipado(sel);
+    let ayuda = "Haz clic en un objeto para equiparlo o desequiparlo.";
+    if (sel && !estaEquipado(sel) && barraLlena) ayuda = "La barra está llena: desequipa algo primero.";
+
+    return `
+        <p class="ayuda-cofre">${ayuda}</p>
+        <div class="grupo-cofre"><h4>Semillas</h4>${semillas || "<small>No tienes semillas. Compra en la tienda de abajo.</small>"}</div>
+        <div class="grupo-cofre"><h4>Herramientas</h4>${herramientas}</div>
+        <div class="grupo-cofre"><h4>Cosechas</h4>${cosechas || "<small>Aún no tienes cosechas.</small>"}</div>
+        <div class="acciones-cofre">
+            <button data-accion="equipar" ${puedeEquipar ? "" : "disabled"}>Equipar</button>
+            <button data-accion="desequipar" ${puedeDesequipar ? "" : "disabled"}>Desequipar</button>
+        </div>`;
 }
 
 function actualizarHUD() {
@@ -125,6 +246,7 @@ function actualizarHUD() {
     document.getElementById("btnComprarRapida").disabled = dinero < SEMILLAS.semilla_rapida.coste;
     document.getElementById("btnComprarLenta").disabled = dinero < SEMILLAS.semilla_lenta.coste;
     document.getElementById("btnComprarMaiz").disabled = dinero < SEMILLAS.semilla_maiz.coste;
+    renderCofre();
 }
 
 function ganarXP(cantidad) {
@@ -164,6 +286,7 @@ function clickParcela(index) {
         if (!SEMILLAS[herramienta]) return; // regadera y cesta no siembran
         if (inventarioSemillas[herramienta] > 0 && energia >= 10) {
             inventarioSemillas[herramienta]--;
+            if (inventarioSemillas[herramienta] === 0) quitarDeBarra(herramienta);
             energia -= 10;
             p.estado = "sembrada"; // aún no crece: necesita agua
             p.tipo = herramienta;
@@ -214,6 +337,9 @@ function abrirPanel(titulo, contenidoHTML, esMercado = false) {
     const btnCerrar = document.getElementById("btnCerrarPanel");
 
     tituloEl.textContent = titulo;
+    cofreAbierto = titulo === "Cofre";
+    // El cofre usa su propio diseño de panel (sin las casillas del mercado)
+    panel.classList.toggle("panel-cofre", cofreAbierto);
     contenidoEl.innerHTML = contenidoHTML;
     // El mercado usa los cuadros del PNG; las misiones usan el texto
     contenidoEl.classList.toggle("oculto", esMercado);
@@ -262,6 +388,7 @@ function cerrarPanel() {
     document.getElementById("pedidos-slots").classList.add("oculto");
     document.getElementById("contenido-panel").innerHTML = "<p>Bienvenido. Selecciona una opción.</p>";
     document.getElementById("titulo-panel").textContent = "Panel";
+    cofreAbierto = false;
     document.getElementById("btnCerrarPanel").classList.add("oculto");
 }
 
@@ -275,7 +402,7 @@ function vender(tipo, precio) {
 }
 
 function guardarPartida() {
-    const estado = { version: VERSION_GUARDADO, dinero, nivel, xp, xpMax, energia, energiaMax, parcelas, inventarioSemillas, inventarioCosechas, semillaSeleccionada, posicionesEdificios };
+    const estado = { version: VERSION_GUARDADO, dinero, nivel, xp, xpMax, energia, energiaMax, parcelas, inventarioSemillas, inventarioCosechas, hotbar, semillaSeleccionada, posicionesEdificios };
     localStorage.setItem("miGranjaNeutra", JSON.stringify(estado));
 }
 
@@ -365,7 +492,8 @@ function cargarPartida() {
         
         inventarioSemillas = estado.inventarioSemillas || { semilla_basica: 5, semilla_rapida: 0, semilla_lenta: 0, semilla_maiz: 0 };
         inventarioCosechas = estado.inventarioCosechas || {};
-        semillaSeleccionada = estado.semillaSeleccionada || "semilla_basica";
+        hotbar = hotbarGuardada(estado);
+        semillaSeleccionada = hotbar.includes(estado.semillaSeleccionada) ? estado.semillaSeleccionada : null;
         // Sólo se usan posiciones guardadas con el formato actual; si no, las de diseño
         posicionesEdificios = JSON.parse(JSON.stringify(POSICIONES_INICIALES));
         if (estado.version === VERSION_GUARDADO && estado.posicionesEdificios) {
@@ -384,12 +512,6 @@ function cargarPartida() {
 }
 
 // Eventos
-document.querySelectorAll(".slot").forEach(slot => {
-    slot.addEventListener("click", () => {
-        semillaSeleccionada = slot.dataset.tipo;
-        renderHotbar();
-    });
-});
 
 document.getElementById("btnCerrarPanel").addEventListener("click", cerrarPanel);
 document.getElementById("btnMercado").addEventListener("click", abrirMercado);
@@ -401,6 +523,17 @@ document.getElementById("edificio-casa").addEventListener("click", () => {
     abrirPanel("Casa", "<p>Próximamente: aquí podrás construir tus casitas.</p>");
 });
 document.getElementById("btnGuardar").addEventListener("click", guardarPartida);
+document.getElementById("cofre").addEventListener("click", abrirCofre);
+
+// Botones Equipar / Desequipar y selección de objetos dentro del cofre
+document.getElementById("contenido-panel").addEventListener("click", (e) => {
+    const item = e.target.closest(".item-cofre");
+    if (item) { cofreSeleccionado = item.dataset.id; renderCofre(); return; }
+    const accion = e.target.closest("[data-accion]");
+    if (!accion || !cofreSeleccionado || !cofreAbierto) return;
+    if (accion.dataset.accion === "equipar") equipar(cofreSeleccionado);
+    else desequipar(cofreSeleccionado);
+});
 
 document.getElementById("btnComprarBasica").addEventListener("click", () => {
     if (dinero >= SEMILLAS.semilla_basica.coste) { dinero -= SEMILLAS.semilla_basica.coste; inventarioSemillas.semilla_basica++; actualizarHUD(); renderHotbar(); guardarPartida(); }
