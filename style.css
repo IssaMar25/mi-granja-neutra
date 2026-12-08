@@ -647,8 +647,6 @@ body.modo-hacha .arbol:not(.bloqueado) { cursor: pointer; }
     pointer-events: none;
     z-index: 1;
 }
-/* Tocón: el árbol talado muestra sólo la mitad inferior de su dibujo */
-.arbol.talado { overflow: hidden; }
 #zona-visitantes {
     position: absolute;
     inset: 0;

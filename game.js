@@ -527,6 +527,9 @@ function renderArboles() {
         const st = estadoArbol(a.id);
         el.classList.toggle("bloqueado", nivel < a.nivel);
         el.classList.toggle("talado", st.talado);
+        const imgArbol = el.querySelector("img");
+        const ruta = st.talado ? `assets/arboles/tocon-tier${a.tier}.png` : `assets/arboles/tier${a.tier}.png`;
+        if (imgArbol && !imgArbol.src.endsWith(ruta)) imgArbol.src = ruta;
         if (st.golpes > 0 && !st.talado) el.dataset.golpes = st.golpes; else delete el.dataset.golpes;
     });
     aplicarPosicionesEdificios();
@@ -556,16 +559,12 @@ function aplicarPosicionesEdificios() {
         if (!el) continue;
         const p = posicionesEdificios[a.id];
         const st = estadoArbol(a.id);
-        // Un tocón es más bajo: se apoya en la misma base que tenía el árbol
-        const alto = st.talado ? a.h * ALTO_TOCON : a.h;
-        colocar(el, p.x, p.y + (a.h - alto));
-        // Talado: la caja muestra sólo la parte baja del dibujo (el resto queda cortado)
-        el.style.height = st.talado ? `${alto * e.s}px` : "";
+        // Talado: el tocón empieza en la mitad exacta del árbol y llega hasta la base
+        const inicio = st.talado ? TOCON_INICIO_PX[a.tier] / ARTE_PX * a.h : 0;
+        const alto = (st.talado ? BASE_ARTE_PX - TOCON_INICIO_PX[a.tier] : ARTE_PX) / ARTE_PX * a.h;
+        colocar(el, p.x, p.y + inicio);
         const img = el.querySelector("img");
-        if (img) {
-            img.style.height = `${a.h * e.s}px`;
-            img.style.marginTop = st.talado ? `${-(a.h - alto) * e.s}px` : "";
-        }
+        if (img) img.style.height = `${alto * e.s}px`;
     }
 }
 window.addEventListener("resize", aplicarPosicionesEdificios);
@@ -576,8 +575,11 @@ window.addEventListener("resize", aplicarPosicionesEdificios);
 const GOLPES_PARA_TALAR = 3;
 const MADERA_POR_TIER = { 1: 10, 2: 5, 3: 8 };
 const TIEMPO_CRECER_ARBOL = 60000;
-// El tocón es la mitad inferior del mismo dibujo del árbol (de la mitad del tronco a la raíz)
-const ALTO_TOCON = 0.5;
+// Tocón: mitad inferior del dibujo (assets/arboles/tocon-tierN.png), desde la mitad exacta
+// de la altura visible del árbol hasta la base. Filas en píxeles de la imagen 1024x1024.
+const ARTE_PX = 1024;
+const BASE_ARTE_PX = 908;
+const TOCON_INICIO_PX = { 1: 538, 2: 543, 3: 540 };
 let madera = 0;
 // Estado de cada árbol: talado, golpes dados y hora (ms) en que vuelve a crecer
 let estadoArboles = {};
