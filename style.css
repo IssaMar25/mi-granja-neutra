@@ -173,11 +173,14 @@ body {
 
 /* Panel Derecho */
 #panel-derecho {
-    width: min(300px, 40vh);
-    aspect-ratio: 436 / 768;
-    align-self: center;
+    width: clamp(220px, 20vw, 360px);
+    height: 100%;
+    min-height: 0;
+    align-self: stretch;
     position: relative;
-    background: url("assets/image_9.png") center / 100% 100% no-repeat;
+    background: url("assets/image_9.png") center / auto 100% no-repeat;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
     border: 0;
     flex-shrink: 0;
 }
@@ -202,11 +205,13 @@ body {
 #contenido-panel {
     position: absolute;
     top: 49%;
-    left: 19%;
-    width: 62%;
-    height: 20%;
-    padding: 5px 8px;
+    left: 25%;
+    width: 50%;
+    height: 24%;
+    padding: 8px 10px;
     overflow-y: auto;
+    overflow-x: hidden;
+    overflow-wrap: anywhere;
     font-size: clamp(10px, 0.9vw, 12px);
     scrollbar-color: #79614d transparent;
     scrollbar-width: thin;
