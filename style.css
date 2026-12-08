@@ -481,3 +481,14 @@ button:hover { background-color: #45a049; }
 button:disabled { background-color: #777; cursor: not-allowed; }
 
 .oculto { display: none !important; }
+
+/* Semilla sembrada pero sin agua: se ve apagada, con una gota */
+.parcela.sembrada { filter: saturate(0.45) brightness(0.8); position: relative; }
+.parcela.sembrada::after {
+    content: "💧";
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    font-size: 11px;
+    pointer-events: none;
+}

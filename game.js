@@ -48,7 +48,12 @@ function renderGranja() {
             if (p.estado === "creciendo") div.classList.add("creciendo");
             if (p.estado === "lista") div.classList.add("lista");
             
-            if (p.estado === "creciendo") div.textContent = SEMILLAS[p.tipo].emoji;
+            if (p.estado === "sembrada") {
+                div.classList.add("sembrada");
+                div.title = "Necesita agua: usa la regadera 💧";
+                div.textContent = SEMILLAS[p.tipo].emoji;
+            }
+            else if (p.estado === "creciendo") div.textContent = SEMILLAS[p.tipo].emoji;
             else if (p.estado === "lista") div.textContent = SEMILLAS[p.tipo].cosecha;
         }
         
@@ -96,7 +101,8 @@ function ganarXP(cantidad) {
 }
 
 function clickParcela(index) {
-    if (semillaSeleccionada === "mano") return; // la mano mueve edificios, no siembra
+    const herramienta = semillaSeleccionada;
+    if (herramienta === "mano") return; // la mano mueve edificios, no toca parcelas
     const p = parcelas[index];
     
     if (p.bloqueada) {
@@ -112,22 +118,34 @@ function clickParcela(index) {
         return;
     }
 
+    // 1) Sembrar: con una semilla seleccionada sobre una parcela vacía
     if (p.estado === "vacia") {
-        if (inventarioSemillas[semillaSeleccionada] > 0 && energia >= 10) {
-            inventarioSemillas[semillaSeleccionada]--;
+        if (!SEMILLAS[herramienta]) return; // regadera y cesta no siembran
+        if (inventarioSemillas[herramienta] > 0 && energia >= 10) {
+            inventarioSemillas[herramienta]--;
             energia -= 10;
-            p.estado = "creciendo";
-            p.tipo = semillaSeleccionada;
-            p.tiempoFin = Date.now() + SEMILLAS[semillaSeleccionada].tiempo;
+            p.estado = "sembrada"; // aún no crece: necesita agua
+            p.tipo = herramienta;
+            p.tiempoFin = 0;
             renderGranja(); renderHotbar(); actualizarHUD(); guardarPartida();
         } else {
             alert("No tienes semillas o energía suficiente.");
         }
-    } else if (p.estado === "lista") {
+    }
+    // 2) Regar: con la regadera sobre una semilla sembrada; ahí empieza a crecer
+    else if (p.estado === "sembrada") {
+        if (herramienta !== "regadera") return;
+        p.estado = "creciendo";
+        p.tiempoFin = Date.now() + SEMILLAS[p.tipo].tiempo;
+        renderGranja(); guardarPartida();
+    }
+    // 3) Cosechar: con la cesta sobre una planta lista
+    else if (p.estado === "lista") {
+        if (herramienta !== "cesta") return;
         const tipoCosecha = p.tipo;
         if (!inventarioCosechas[tipoCosecha]) inventarioCosechas[tipoCosecha] = 0;
         inventarioCosechas[tipoCosecha]++;
-        
+
         p.estado = "vacia";
         p.tipo = null;
         renderGranja(); actualizarHUD(); guardarPartida();
