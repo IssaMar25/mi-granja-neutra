@@ -74,6 +74,7 @@ let hotbar = defaultHotbar();
 let cofreSeleccionado = null;
 let cofreAbierto = false;
 let mercadoAbierto = false;
+let mercadoPestana = "comprar";
 // ESCENA. Todo lo que va sobre el fondo se coloca en coordenadas de la imagen de fondo
 // (assets/fondo-bosque.jpg, 1376x768). El fondo se muestra "cover", así que cada punto
 // de la imagen se convierte a píxeles de la ventana con escena(). Resultado: cada objeto
@@ -230,40 +231,45 @@ function renderCofre() {
 }
 
 function htmlCofre() {
-    const fila = (id, icono, nombre, detalle) => {
+    const tile = (id, icono, nombre, detalle) => {
         const sel = cofreSeleccionado === id ? " seleccionado" : "";
-        const det = detalle ? detalle + " · " : "";
-        const estado = estaEquipado(id) ? "En la barra" : "En el cofre";
-        return `<button class="item-cofre${sel}" data-id="${id}">${icono}<span class="item-nombre">${nombre}</span><small>${det}${estado}</small></button>`;
+        const tag = estaEquipado(id) ? `<span class="tile-tag">En barra</span>` : "";
+        return `<button class="tile${sel}" data-id="${id}">${tag}${icono}<span class="tile-nombre">${nombre}</span><small>${detalle}</small></button>`;
     };
-
-    let semillas = "";
-    Object.keys(SEMILLAS).forEach(id => {
-        const n = inventarioSemillas[id] || 0;
-        if (n > 0) semillas += fila(id, imgSemilla(id, 1, "item-img"), `Semilla ${SEMILLAS[id].nombre}`, `x${n}`);
-    });
+    const semillas = Object.keys(SEMILLAS)
+        .filter(id => inventarioSemillas[id] > 0)
+        .map(id => tile(id, imgSemilla(id, 1, "tile-img"), SEMILLAS[id].nombre, `x${inventarioSemillas[id]}`))
+        .join("");
     const herramientas = Object.keys(HERRAMIENTAS)
-        .map(id => fila(id, `<span class="item-emoji">${HERRAMIENTAS[id].icono}</span>`, HERRAMIENTAS[id].nombre, ""))
+        .map(id => tile(id, `<span class="tile-emoji">${HERRAMIENTAS[id].icono}</span>`, HERRAMIENTAS[id].nombre, ""))
         .join("");
     const cosechas = Object.keys(inventarioCosechas)
-        .map(id => `<div class="item-cosecha">${imgSemilla(id, 3, "item-img")}<span class="item-nombre">${SEMILLAS[id].cosecha}</span><small>x${inventarioCosechas[id]}</small></div>`)
+        .map(id => `<div class="tile tile-fija">${imgSemilla(id, 3, "tile-img")}<span class="tile-nombre">${SEMILLAS[id].cosecha}</span><small>x${inventarioCosechas[id]}</small></div>`)
         .join("");
 
     const sel = cofreSeleccionado;
     const barraLlena = !hotbar.includes(null);
     const puedeEquipar = Boolean(sel) && !estaEquipado(sel) && !barraLlena && (!esSemilla(sel) || inventarioSemillas[sel] > 0);
     const puedeDesequipar = Boolean(sel) && estaEquipado(sel);
-    let ayuda = "Haz clic en un objeto para equiparlo o desequiparlo.";
-    if (sel && !estaEquipado(sel) && barraLlena) ayuda = "La barra está llena: desequipa algo primero.";
+    let info = "Selecciona un objeto para equiparlo o desequiparlo.";
+    if (sel) {
+        const nombre = esSemilla(sel) ? `Semilla ${SEMILLAS[sel].nombre}` : HERRAMIENTAS[sel].nombre;
+        info = `${nombre} · ${estaEquipado(sel) ? "en la barra" : "en el cofre"}`;
+        if (!estaEquipado(sel) && barraLlena) info += " · la barra está llena";
+    }
 
     return `
-        <p class="ayuda-cofre">${ayuda}</p>
-        <div class="grupo-cofre"><h4>Semillas</h4>${semillas || "<small>No tienes semillas. Compra en el mercado (el duende).</small>"}</div>
-        <div class="grupo-cofre"><h4>Herramientas</h4>${herramientas}</div>
-        <div class="grupo-cofre"><h4>Cosechas</h4>${cosechas || "<small>Aún no tienes cosechas.</small>"}</div>
-        <div class="acciones-cofre">
-            <button data-accion="equipar" ${puedeEquipar ? "" : "disabled"}>Equipar</button>
-            <button data-accion="desequipar" ${puedeDesequipar ? "" : "disabled"}>Desequipar</button>
+        <div class="columnas cofre-columnas">
+            <section class="columna"><h4>Semillas</h4><div class="rejilla">${semillas || '<p class="vacio-texto">Compra semillas en el mercado.</p>'}</div></section>
+            <section class="columna"><h4>Herramientas</h4><div class="rejilla">${herramientas}</div></section>
+            <section class="columna"><h4>Cosechas</h4><div class="rejilla">${cosechas || '<p class="vacio-texto">Aún no tienes cosechas.</p>'}</div></section>
+        </div>
+        <div class="barra-accion">
+            <span class="info-accion">${info}</span>
+            <div class="botones-accion">
+                <button data-accion="equipar" ${puedeEquipar ? "" : "disabled"}>Equipar</button>
+                <button data-accion="desequipar" ${puedeDesequipar ? "" : "disabled"}>Desequipar</button>
+            </div>
         </div>`;
 }
 
@@ -369,7 +375,7 @@ function abrirPanel(titulo, contenidoHTML, esMercado = false) {
     tituloEl.textContent = titulo;
     cofreAbierto = titulo === "Cofre";
     // El cofre usa su propio diseño de panel (sin las casillas del mercado)
-    panel.classList.toggle("panel-cofre", cofreAbierto);
+    panel.classList.toggle("panel-ventana", cofreAbierto || titulo === "Mercado");
     contenidoEl.innerHTML = contenidoHTML;
     // El mercado usa los cuadros del PNG; las misiones usan el texto
     // El mercado y el cofre muestran su contenido en lista; las casillas de imagen ya no se usan
@@ -377,7 +383,6 @@ function abrirPanel(titulo, contenidoHTML, esMercado = false) {
     document.getElementById("mercado-slots").classList.add("oculto");
     document.getElementById("pedidos-slots").classList.add("oculto");
     mercadoAbierto = titulo === "Mercado";
-    panel.classList.toggle("panel-mercado", mercadoAbierto);
     btnCerrar.classList.remove("oculto");
 
     // Mostrar la ventana centrada
@@ -405,29 +410,33 @@ function renderMercadoPanel() {
 }
 
 function htmlMercado() {
-    const filaCompra = (id) => {
-        const s = SEMILLAS[id];
-        const puede = dinero >= s.coste;
-        return `<div class="fila-mercado">${imgSemilla(id, 1, "item-img")}<span class="item-nombre">${s.nombre}</span><button data-accion="comprar" data-id="${id}" ${puede ? "" : "disabled"}>${s.coste}💰</button></div>`;
-    };
+    const pestana = (id, texto) => `<button data-accion="pestana" data-id="${id}" class="${mercadoPestana === id ? "activa" : ""}">${texto}</button>`;
+    const cabecera = `<div class="pestanas">${pestana("comprar", "Comprar")}${pestana("vender", "Vender")}<span class="saldo">${dinero}💰</span></div>`;
     const ids = Object.keys(SEMILLAS);
-    const normales = ids.filter(id => !SEMILLAS[id].magica).map(filaCompra).join("");
-    const magicas = ids.filter(id => SEMILLAS[id].magica).map(filaCompra).join("");
 
-    let vender = "";
-    Object.keys(inventarioCosechas).forEach(id => {
-        vender += `<div class="fila-mercado">${imgSemilla(id, 3, "item-img")}<span class="item-nombre">${SEMILLAS[id].cosecha}</span><small>x${inventarioCosechas[id]}</small><button data-accion="vender-cosecha" data-id="${id}">+${precioVenta(id)}💰</button></div>`;
-    });
-    ids.forEach(id => {
-        const n = inventarioSemillas[id] || 0;
-        if (n > 0) vender += `<div class="fila-mercado">${imgSemilla(id, 1, "item-img")}<span class="item-nombre">Semilla ${SEMILLAS[id].nombre}</span><small>x${n}</small><button data-accion="vender-semilla" data-id="${id}">+${precioSemilla(id)}💰</button></div>`;
-    });
+    if (mercadoPestana === "vender") {
+        const cosechas = Object.keys(inventarioCosechas).map(id => `
+            <div class="tile tile-fija">${imgSemilla(id, 3, "tile-img")}<span class="tile-nombre">${SEMILLAS[id].cosecha}</span><small>x${inventarioCosechas[id]}</small><button class="tile-precio" data-accion="vender-cosecha" data-id="${id}">+${precioVenta(id)}💰</button></div>`).join("");
+        const semillas = ids.filter(id => inventarioSemillas[id] > 0).map(id => `
+            <div class="tile tile-fija">${imgSemilla(id, 1, "tile-img")}<span class="tile-nombre">Semilla ${SEMILLAS[id].nombre}</span><small>x${inventarioSemillas[id]}</small><button class="tile-precio" data-accion="vender-semilla" data-id="${id}">+${precioSemilla(id)}💰</button></div>`).join("");
+        return cabecera + `
+            <div class="columnas mercado-columnas">
+                <section class="columna"><h4>Cosechas</h4><div class="rejilla">${cosechas || '<p class="vacio-texto">No tienes cosechas para vender.</p>'}</div></section>
+                <section class="columna"><h4>Semillas de tu cofre</h4><div class="rejilla">${semillas || '<p class="vacio-texto">No tienes semillas para vender.</p>'}</div></section>
+            </div>`;
+    }
 
-    return `
-        <p class="ayuda-mercado">Tienes ${dinero}💰. Lo que compres va al cofre; equípalo desde allí.</p>
-        <div class="grupo-mercado"><h4>Semillas normales</h4>${normales}</div>
-        <div class="grupo-mercado"><h4>Semillas mágicas</h4>${magicas}</div>
-        <div class="grupo-mercado"><h4>Vender</h4>${vender || "<small>No tienes nada para vender.</small>"}</div>`;
+    const compra = (id) => {
+        const s = SEMILLAS[id];
+        return `<div class="tile tile-fija">${imgSemilla(id, 1, "tile-img")}<span class="tile-nombre">${s.nombre}</span><button class="tile-precio" data-accion="comprar" data-id="${id}" ${dinero >= s.coste ? "" : "disabled"}>${s.coste}💰</button></div>`;
+    };
+    const normales = ids.filter(id => !SEMILLAS[id].magica).map(compra).join("");
+    const magicas = ids.filter(id => SEMILLAS[id].magica).map(compra).join("");
+    return cabecera + `
+        <div class="columnas mercado-columnas">
+            <section class="columna"><h4>Semillas normales</h4><div class="rejilla">${normales}</div></section>
+            <section class="columna"><h4>Semillas mágicas</h4><div class="rejilla">${magicas}</div></section>
+        </div>`;
 }
 
 function comprarSemilla(id) {
@@ -590,12 +599,13 @@ document.getElementById("edificio-casa").addEventListener("click", () => {
 document.getElementById("btnGuardar").addEventListener("click", guardarPartida);
 document.getElementById("cofre").addEventListener("click", abrirCofre);
 
-// Clics dentro de los paneles: compra y venta del mercado, equipar y desequipar del cofre
+// Clics dentro de los paneles: pestañas, compra y venta del mercado, equipar y desequipar del cofre
 document.getElementById("contenido-panel").addEventListener("click", (e) => {
     const accion = e.target.closest("[data-accion]");
-    if (accion) {
+    if (accion && !accion.disabled) {
         const id = accion.dataset.id;
         switch (accion.dataset.accion) {
+            case "pestana": mercadoPestana = id; renderMercadoPanel(); break;
             case "comprar": comprarSemilla(id); break;
             case "vender-cosecha": venderCosecha(id); break;
             case "vender-semilla": venderSemilla(id); break;
@@ -604,7 +614,7 @@ document.getElementById("contenido-panel").addEventListener("click", (e) => {
         }
         return;
     }
-    const item = e.target.closest(".item-cofre");
+    const item = e.target.closest(".tile[data-id]");
     if (item && cofreAbierto) { cofreSeleccionado = item.dataset.id; renderCofre(); }
 });
 
