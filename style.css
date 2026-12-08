@@ -334,8 +334,7 @@ body.modo-mano .edificio.arrastrando { cursor: grabbing; z-index: 5; }
 .arbol img { display: block; width: auto; }
 .arbol:hover, .arbol:focus, .arbol:active { background: none; outline: none; filter: brightness(1.08); }
 .arbol[hidden] { display: none; }
-/* Árbol bloqueado: apagado, con candado, fijo arriba */
-.arbol.bloqueado { cursor: not-allowed; }
+/* Árbol bloqueado: apagado y con candado (sigue siendo movible) */
 .arbol.bloqueado img { filter: grayscale(1) brightness(0.45); }
 .arbol.bloqueado:hover { filter: none; }
 .arbol.bloqueado::after {
@@ -348,7 +347,6 @@ body.modo-mano .edificio.arrastrando { cursor: grabbing; z-index: 5; }
     text-shadow: 0 2px 6px #000;
     pointer-events: none;
 }
-body.modo-mano .arbol.bloqueado { cursor: not-allowed; }
 /* Árboles algo más altos que las casas (casa: 200px de caja, ~164px de dibujo) */
 .arbol.arbol-t1 img { height: 225px; }
 .arbol.arbol-t2 img { height: 245px; }

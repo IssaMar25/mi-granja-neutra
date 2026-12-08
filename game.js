@@ -15,22 +15,22 @@ let parcelas = [];
 let inventarioSemillas = { semilla_basica: 5, semilla_rapida: 0, semilla_lenta: 0, semilla_maiz: 0 };
 let inventarioCosechas = {};
 let semillaSeleccionada = "semilla_basica";
-// Desplazamiento de cada edificio (px) respecto a su lugar por defecto
-// Edificios y árboles: desplazamiento (px) respecto a su lugar por defecto
-const POSICIONES_INICIALES = {
-    // Edificios: desplazamiento (px) respecto a su lugar por defecto
-    mercado: { dx: 0, dy: 0 }, casa: { dx: 0, dy: 0 },
-    // Árboles: posición (px) dentro de la zona central; null = aún sin colocar
-    arbol1: { dx: null, dy: null }, arbol2: { dx: null, dy: null }, arbol3: { dx: null, dy: null }
-};
-
-// Árboles: siempre visibles, pero bloqueados (con candado y fijos arriba) hasta su nivel
+// Versión del formato de guardado. Si cambia, las posiciones guardadas se descartan.
+const VERSION_GUARDADO = 3;
 const MAX_NIVEL = 20;
+
+// Árboles: siempre visibles. Los bloqueados se ven apagados con candado, pero también se mueven.
+// Posición inicial como fracción de la zona central: x = izquierda / ancho, y = arriba / alto.
 const ARBOLES = [
-    { id: "arbol1", tier: 1, nivel: 1 },   // desbloqueado desde el nivel 1
-    { id: "arbol2", tier: 2, nivel: 6 },   // se desbloquea en el nivel 6
-    { id: "arbol3", tier: 3, nivel: 20 }   // se desbloquea en el nivel 20
+    { id: "arbol1", tier: 1, nivel: 1,  fx: 0.086, fy: 0.258 }, // a la izquierda de la tienda
+    { id: "arbol2", tier: 2, nivel: 6,  fx: 0.189, fy: 0.000 }, // arriba, en medio del lado izquierdo
+    { id: "arbol3", tier: 3, nivel: 20, fx: 0.299, fy: -0.050 }  // arriba
 ];
+
+// Edificios: desplazamiento en píxeles respecto a su lugar CSS.
+// Árboles: fracción de la zona central (así se ven igual en cualquier pantalla).
+const POSICIONES_INICIALES = { mercado: { dx: 0, dy: 0 }, casa: { dx: 0, dy: 0 } };
+for (const a of ARBOLES) POSICIONES_INICIALES[a.id] = { dx: a.fx, dy: a.fy };
 
 let posicionesEdificios = JSON.parse(JSON.stringify(POSICIONES_INICIALES));
 
@@ -252,14 +252,39 @@ function vender(tipo, precio) {
 }
 
 function guardarPartida() {
-    const estado = { version: 2, dinero, nivel, xp, xpMax, energia, energiaMax, parcelas, inventarioSemillas, inventarioCosechas, semillaSeleccionada, posicionesEdificios };
+    const estado = { version: VERSION_GUARDADO, dinero, nivel, xp, xpMax, energia, energiaMax, parcelas, inventarioSemillas, inventarioCosechas, semillaSeleccionada, posicionesEdificios };
     localStorage.setItem("miGranjaNeutra", JSON.stringify(estado));
 }
 
 // Crea los árboles en la zona central. Los bloqueados van fijos en la fila superior.
+function esArbol(id) {
+    return id.startsWith("arbol");
+}
+
+function tamanoZona() {
+    const z = document.getElementById("zona-central");
+    return { w: z.clientWidth, h: z.clientHeight };
+}
+
+// Posición actual en píxeles de un elemento movible (para arrastrar)
+function posicionPx(id) {
+    const p = posicionesEdificios[id];
+    if (!esArbol(id)) return { x: p.dx, y: p.dy };
+    const z = tamanoZona();
+    return { x: p.dx * z.w, y: p.dy * z.h };
+}
+
+// Guarda una posición en píxeles: los árboles la guardan como fracción de la zona
+function fijarPosicionPx(id, x, y) {
+    if (!esArbol(id)) { posicionesEdificios[id] = { dx: x, dy: y }; return; }
+    const z = tamanoZona();
+    posicionesEdificios[id] = { dx: x / z.w, dy: y / z.h };
+}
+
+// Crea los árboles en la zona central y los marca como bloqueados según el nivel
 function renderArboles() {
     const zona = document.getElementById("zona-central");
-    ARBOLES.forEach((a, i) => {
+    ARBOLES.forEach(a => {
         let el = zona.querySelector(`[data-mover="${a.id}"]`);
         if (!el) {
             el = document.createElement("button");
@@ -272,34 +297,20 @@ function renderArboles() {
             el.appendChild(img);
             zona.appendChild(el);
         }
-        const bloqueado = nivel < a.nivel;
-        // Fila superior, juntos: cada árbol tiene su hueco fijo (se puede mover al desbloquearlo)
-        // Sitio fijo de cada árbol: troncos sobre la tierra del fondo y copas sin tocarse.
-        // Izquierda y arriba de cada árbol (px dentro de la zona central).
-        const POS = [{ x: 163, y: 2 }, { x: 307, y: -16 }, { x: 461, y: -33 }];
-        const hueco = POS[i];
-        if (el.classList.contains("bloqueado") && !bloqueado) posicionesEdificios[a.id] = { dx: hueco.x, dy: hueco.y };
-        if (!bloqueado && posicionesEdificios[a.id].dx === null) posicionesEdificios[a.id] = { dx: hueco.x, dy: hueco.y };
-        el.classList.toggle("bloqueado", bloqueado);
-        if (bloqueado) {
-            el.style.left = `${hueco.x}px`;
-            el.style.top = `${hueco.y}px`;
-        }
+        el.classList.toggle("bloqueado", nivel < a.nivel);
     });
     aplicarPosicionesEdificios();
-    if (window.colocarArbolesPendientes) window.colocarArbolesPendientes();
 }
 
 function aplicarPosicionesEdificios() {
+    const z = tamanoZona();
     for (const id of Object.keys(POSICIONES_INICIALES)) {
         const el = document.querySelector(`[data-mover="${id}"]`);
         const p = posicionesEdificios[id];
-        if (!el || !p || p.dx === null) continue;
-        if (el.classList.contains("bloqueado")) continue; // fijo arriba, no se mueve
-        if (el.classList.contains("arbol")) {
-            // Los árboles van con posición absoluta dentro de la zona central
-            el.style.left = `${p.dx}px`;
-            el.style.top = `${p.dy}px`;
+        if (!el || !p) continue;
+        if (esArbol(id)) {
+            el.style.left = `${p.dx * z.w}px`;
+            el.style.top = `${p.dy * z.h}px`;
         } else {
             el.style.left = `${p.dx}px`;
             el.style.top = `${p.dy}px`;
@@ -323,11 +334,13 @@ function cargarPartida() {
         inventarioSemillas = estado.inventarioSemillas || { semilla_basica: 5, semilla_rapida: 0, semilla_lenta: 0, semilla_maiz: 0 };
         inventarioCosechas = estado.inventarioCosechas || {};
         semillaSeleccionada = estado.semillaSeleccionada || "semilla_basica";
-        // Partidas guardadas antes de los árboles no traen sus posiciones: se completan
-        posicionesEdificios = { ...JSON.parse(JSON.stringify(POSICIONES_INICIALES)), ...(estado.posicionesEdificios || {}) };
-        // Versiones anteriores guardaban los árboles con otro sistema de posiciones: se colocan de nuevo
-        if (estado.version !== 2) {
-            for (const id of ["arbol1", "arbol2", "arbol3"]) posicionesEdificios[id] = { dx: null, dy: null };
+        // Sólo se usan posiciones guardadas con el formato actual; si no, van las de por defecto
+        posicionesEdificios = JSON.parse(JSON.stringify(POSICIONES_INICIALES));
+        if (estado.version === VERSION_GUARDADO && estado.posicionesEdificios) {
+            for (const id of Object.keys(POSICIONES_INICIALES)) {
+                const p = estado.posicionesEdificios[id];
+                if (p && Number.isFinite(p.dx) && Number.isFinite(p.dy)) posicionesEdificios[id] = { dx: p.dx, dy: p.dy };
+            }
         }
     } else {
         initParcelas();
