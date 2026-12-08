@@ -12,7 +12,7 @@ function rutaSemilla(tipo, fase) {
     return `${RUTA_SEMILLAS}${SEMILLAS[tipo].arte}-${fase}.png`;
 }
 function imgSemilla(tipo, fase, clase) {
-    return `<img class="${clase}" src="${rutaSemilla(tipo, fase)}" alt="" draggable="false">`;
+    return `<img class="${clase} fase-${fase}" src="${rutaSemilla(tipo, fase)}" alt="" draggable="false">`;
 }
 
 let dinero = 500; // Empezamos con más para probar
