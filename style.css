@@ -101,9 +101,10 @@ body {
     image-rendering: crisp-edges;
     image-rendering: pixelated;
     padding: 0;
-    width: 100%;
-    max-width: 550px; /* Tamaño máximo controlado */
-    max-height: calc(100% - 100px); /* Deja espacio para la hotbar */
+    /* El ancho sale de la altura disponible, así la caja conserva la
+       proporción de parcelas.png: la imagen no se estira y no quedan
+       márgenes. Se deja espacio para la barra superior y la hotbar. */
+    width: min(550px, calc((100vh - 260px) * 818 / 756));
     aspect-ratio: 818 / 756;
     position: relative;
     z-index: 1;
