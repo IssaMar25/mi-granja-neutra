@@ -74,7 +74,7 @@ body {
 /* Zona Central (Granja) */
 #zona-central {
     flex: 1;
-    background: #4a3b2a;
+    background: url("assets/fondo.jpg") center / cover no-repeat;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -98,6 +98,8 @@ body {
     max-width: 550px; /* Tamaño máximo controlado */
     max-height: calc(100% - 100px); /* Deja espacio para la hotbar */
     aspect-ratio: 1 / 1;
+    position: relative;
+    z-index: 1;
 }
 
 .parcela {
