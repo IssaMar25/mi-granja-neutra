@@ -32,11 +32,12 @@ const EDIFICIOS = [
     { id: "casa", x: 413, y: 330 }
 ];
 // Árboles: siempre visibles. Los bloqueados se ven apagados con candado, pero se mueven igual.
-// h = altura del dibujo en coordenadas de la imagen.
+// Los tres tienen el mismo tamaño (h = altura del dibujo en coordenadas de la imagen);
+// sólo los diferencia su diseño.
 const ARBOLES = [
     { id: "arbol1", tier: 1, nivel: 1,  x: 100, y: 227, h: 225 }, // a la izquierda de la tienda
-    { id: "arbol2", tier: 2, nivel: 6,  x: 263, y: 110, h: 245 }, // arriba, en medio del lado izquierdo
-    { id: "arbol3", tier: 3, nivel: 20, x: 413, y: 100, h: 265 }  // arriba
+    { id: "arbol2", tier: 2, nivel: 6,  x: 263, y: 110, h: 225 }, // arriba, en medio del lado izquierdo
+    { id: "arbol3", tier: 3, nivel: 20, x: 413, y: 100, h: 225 }  // arriba
 ];
 
 // Posiciones de diseño (coordenadas de la imagen). Edificios y árboles son movibles.
