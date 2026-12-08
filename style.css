@@ -179,12 +179,56 @@ body {
    object-fit mantiene la proporción; la flexbox de la parcela la centra. */
 .sprite-semilla {
     object-fit: contain;
+    flex-shrink: 0; /* que el tamaño por fase no lo encoja la parcela */
     pointer-events: none;
     image-rendering: auto;
 }
-.sprite-semilla.fase-1 { width: 66%; height: 66%; }
-.sprite-semilla.fase-2 { width: 80%; height: 80%; }
-.sprite-semilla.fase-3 { width: 92%; height: 92%; }
+/* Tamaños en la parcela: +20% sobre la versión anterior (66%, 80% y 92%).
+   Pueden sobresalir un poco del cuadro; los pedidos no usan estas clases. */
+.sprite-semilla.fase-1 { width: 79.2%; height: 79.2%; }
+.sprite-semilla.fase-2 { width: 96%; height: 96%; }
+.sprite-semilla.fase-3 { width: 110.4%; height: 110.4%; }
+
+/* Crecimiento: colores un poco más vivos */
+.parcela.creciendo .sprite-semilla { filter: saturate(1.15) brightness(1.04); }
+
+/* Lista para cosechar: colores vivos, brillo mágico y destellos */
+.parcela.lista { position: relative; }
+.parcela.lista .sprite-semilla {
+    filter: saturate(1.35) brightness(1.1) drop-shadow(0 0 3px #fff6b0) drop-shadow(0 0 8px rgba(255, 235, 59, 0.6));
+    animation: brillo-magico 1.8s ease-in-out infinite;
+}
+.parcela.lista::before,
+.parcela.lista::after {
+    content: "";
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 0 30%, rgba(255, 245, 160, 0) 70%);
+    pointer-events: none;
+    animation: destello 1.6s ease-in-out infinite;
+}
+.parcela.lista::before { top: 10%; left: 12%; }
+.parcela.lista::after { bottom: 14%; right: 10%; width: 5px; height: 5px; animation-delay: 0.8s; }
+
+@keyframes brillo-magico {
+    0%, 100% {
+        filter: saturate(1.35) brightness(1.08) drop-shadow(0 0 3px #fff6b0) drop-shadow(0 0 8px rgba(255, 235, 59, 0.6));
+    }
+    50% {
+        filter: saturate(1.55) brightness(1.2) drop-shadow(0 0 6px #ffffff) drop-shadow(0 0 14px rgba(255, 235, 59, 0.95));
+    }
+}
+@keyframes destello {
+    0%, 100% { opacity: 0; transform: scale(0.4); }
+    50% { opacity: 1; transform: scale(1.3); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .parcela.lista .sprite-semilla,
+    .parcela.lista::before,
+    .parcela.lista::after { animation: none; }
+}
 .icono-cosecha {
     width: 24px;
     height: 24px;
