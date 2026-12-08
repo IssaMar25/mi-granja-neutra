@@ -321,7 +321,9 @@ body.modo-mano .edificio.arrastrando { cursor: grabbing; z-index: 5; }
 }
 .arbol {
     position: absolute;
-    left: 2%;
+    left: 0;
+    top: 0;
+    z-index: 3; /* por encima de la granja y los edificios */
     background: none;
     border: 0;
     padding: 0;
@@ -332,9 +334,10 @@ body.modo-mano .edificio.arrastrando { cursor: grabbing; z-index: 5; }
 .arbol img { display: block; width: auto; }
 .arbol:hover, .arbol:focus, .arbol:active { background: none; outline: none; filter: brightness(1.08); }
 .arbol[hidden] { display: none; }
-.arbol.arbol-t1 img { height: 130px; }
-.arbol.arbol-t2 img { height: 155px; }
-.arbol.arbol-t3 img { height: 180px; }
+/* Árboles siempre más altos que la casa (casa: ~197px de dibujo sobre 240px) */
+.arbol.arbol-t1 img { height: 280px; }
+.arbol.arbol-t2 img { height: 315px; }
+.arbol.arbol-t3 img { height: 350px; }
 body.modo-mano .arbol { cursor: grab; }
 body.modo-mano .arbol.arrastrando { cursor: grabbing; z-index: 5; }
 .arbol.sin-imagen { width: 90px; height: 120px; border: 2px dashed #6a9f6a; border-radius: 50%; }

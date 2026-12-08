@@ -18,21 +18,19 @@ let semillaSeleccionada = "semilla_basica";
 // Desplazamiento de cada edificio (px) respecto a su lugar por defecto
 // Edificios y árboles: desplazamiento (px) respecto a su lugar por defecto
 const POSICIONES_INICIALES = {
+    // Edificios: desplazamiento (px) respecto a su lugar por defecto
     mercado: { dx: 0, dy: 0 }, casa: { dx: 0, dy: 0 },
-    arbol1: { dx: 0, dy: 0 }, arbol1b: { dx: 0, dy: 0 },
-    arbol2: { dx: 0, dy: 0 }, arbol2b: { dx: 0, dy: 0 },
-    arbol3: { dx: 0, dy: 0 }, arbol3b: { dx: 0, dy: 0 }
+    // Árboles: posición (px) dentro de la zona central; null = aún sin colocar
+    arbol1: { dx: null, dy: null }, arbol2: { dx: null, dy: null }, arbol3: { dx: null, dy: null }
 };
 
-// Árboles: cada uno aparece al alcanzar su nivel (de 20 niveles en total)
+// Árboles (de prueba: los tres aparecen desde el nivel 1).
+// Progresión prevista: 2 tier 1 en nivel 1, tier 2 en nivel 5 y 15, tier 3 x2 en nivel 20.
 const MAX_NIVEL = 20;
 const ARBOLES = [
-    { id: "arbol1",  tier: 1, nivel: 1  },
-    { id: "arbol1b", tier: 1, nivel: 1  },
-    { id: "arbol2",  tier: 2, nivel: 5  },
-    { id: "arbol2b", tier: 2, nivel: 15 },
-    { id: "arbol3",  tier: 3, nivel: 20 },
-    { id: "arbol3b", tier: 3, nivel: 20 }
+    { id: "arbol1", tier: 1, nivel: 1 },
+    { id: "arbol2", tier: 2, nivel: 1 },
+    { id: "arbol3", tier: 3, nivel: 1 }
 ];
 let posicionesEdificios = JSON.parse(JSON.stringify(POSICIONES_INICIALES));
 
@@ -254,21 +252,20 @@ function vender(tipo, precio) {
 }
 
 function guardarPartida() {
-    const estado = { dinero, nivel, xp, xpMax, energia, energiaMax, parcelas, inventarioSemillas, inventarioCosechas, semillaSeleccionada, posicionesEdificios };
+    const estado = { version: 2, dinero, nivel, xp, xpMax, energia, energiaMax, parcelas, inventarioSemillas, inventarioCosechas, semillaSeleccionada, posicionesEdificios };
     localStorage.setItem("miGranjaNeutra", JSON.stringify(estado));
 }
 
-// Crea los árboles de la zona izquierda y muestra sólo los del nivel actual
+// Crea los árboles dentro de la zona central y muestra sólo los del nivel actual
 function renderArboles() {
-    const zona = document.getElementById("zona-izquierda");
-    ARBOLES.forEach((a, i) => {
+    const zona = document.getElementById("zona-central");
+    ARBOLES.forEach(a => {
         let el = zona.querySelector(`[data-mover="${a.id}"]`);
         if (!el) {
             el = document.createElement("button");
             el.className = `arbol arbol-t${a.tier}`;
             el.dataset.mover = a.id;
             el.title = `Árbol tier ${a.tier}`;
-            el.style.top = `${i * 15}%`; // apilados en la columna izquierda
             const img = document.createElement("img");
             img.src = `assets/arboles/tier${a.tier}.png`;
             img.alt = `Árbol tier ${a.tier}`;
@@ -279,16 +276,18 @@ function renderArboles() {
         el.hidden = nivel < a.nivel;
     });
     aplicarPosicionesEdificios();
+    if (window.colocarArbolesPendientes) window.colocarArbolesPendientes();
 }
 
 function aplicarPosicionesEdificios() {
     for (const id of Object.keys(POSICIONES_INICIALES)) {
         const el = document.querySelector(`[data-mover="${id}"]`);
         const p = posicionesEdificios[id];
-        if (!el || !p) continue;
+        if (!el || !p || p.dx === null) continue;
         if (el.classList.contains("arbol")) {
-            // Los árboles usan su posición por CSS y se desplazan con transform
-            el.style.transform = `translate(${p.dx}px, ${p.dy}px)`;
+            // Los árboles van con posición absoluta dentro de la zona central
+            el.style.left = `${p.dx}px`;
+            el.style.top = `${p.dy}px`;
         } else {
             el.style.left = `${p.dx}px`;
             el.style.top = `${p.dy}px`;
@@ -314,6 +313,10 @@ function cargarPartida() {
         semillaSeleccionada = estado.semillaSeleccionada || "semilla_basica";
         // Partidas guardadas antes de los árboles no traen sus posiciones: se completan
         posicionesEdificios = { ...JSON.parse(JSON.stringify(POSICIONES_INICIALES)), ...(estado.posicionesEdificios || {}) };
+        // Versiones anteriores guardaban los árboles con otro sistema de posiciones: se colocan de nuevo
+        if (estado.version !== 2) {
+            for (const id of ["arbol1", "arbol2", "arbol3"]) posicionesEdificios[id] = { dx: null, dy: null };
+        }
     } else {
         initParcelas();
     }
