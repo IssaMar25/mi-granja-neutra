@@ -65,10 +65,11 @@ const HOTBAR_SLOTS = 7;
 const HERRAMIENTAS = {
     regadera: { nombre: "Regadera", icono: "💧", titulo: "Regadera: haz clic en una semilla sembrada para regarla" },
     cesta: { nombre: "Cesta", icono: "🧺", titulo: "Cesta: haz clic en una planta lista para recogerla" },
-    mano: { nombre: "Mano", icono: "✋", titulo: "Mano: arrastra mercado, casa y árboles" }
+    mano: { nombre: "Mano", icono: "✋", titulo: "Mano: arrastra mercado, casa y árboles" },
+    hacha: { nombre: "Hacha", icono: "🪓", titulo: "Hacha: selecciónala y haz clic tres veces en un árbol para talarlo" }
 };
 function defaultHotbar() {
-    return ["semilla_basica", "regadera", "cesta", "mano", null, null, null];
+    return ["semilla_basica", "regadera", "cesta", "mano", "hacha", null, null];
 }
 let hotbar = defaultHotbar();
 let cofreSeleccionado = null;
@@ -221,6 +222,7 @@ function renderHotbar() {
         cont.appendChild(slot);
     });
     document.body.classList.toggle("modo-mano", semillaSeleccionada === "mano");
+    document.body.classList.toggle("modo-hacha", semillaSeleccionada === "hacha");
     renderCofre();
 }
 
@@ -284,6 +286,7 @@ function actualizarHUD() {
     xpMaxSpan.textContent = xpMax;
     energiaSpan.textContent = energia;
     energiaMaxSpan.textContent = energiaMax;
+    document.getElementById("madera").textContent = madera;
     
     renderCofre();
     renderMercadoPanel();
@@ -480,7 +483,7 @@ function cerrarPanel() {
 }
 
 function guardarPartida() {
-    const estado = { version: VERSION_GUARDADO, dinero, nivel, xp, xpMax, energia, energiaMax, parcelas, inventarioSemillas, inventarioCosechas, hotbar, semillaSeleccionada, posicionesEdificios };
+    const estado = { version: VERSION_GUARDADO, dinero, nivel, xp, xpMax, energia, energiaMax, parcelas, inventarioSemillas, inventarioCosechas, hotbar, semillaSeleccionada, posicionesEdificios, madera, arboles: estadoArboles };
     localStorage.setItem("miGranjaNeutra", JSON.stringify(estado));
 }
 
@@ -518,9 +521,16 @@ function renderArboles() {
             img.alt = `Árbol tier ${a.tier}`;
             img.onerror = () => { el.classList.add("sin-imagen"); img.remove(); };
             el.appendChild(img);
+            const tocon = document.createElement("div");
+            tocon.className = "tocon";
+            el.appendChild(tocon);
+            el.addEventListener("click", () => { if (semillaSeleccionada === "hacha") talarArbol(a); });
             escenaDiv.appendChild(el);
         }
+        const st = estadoArbol(a.id);
         el.classList.toggle("bloqueado", nivel < a.nivel);
+        el.classList.toggle("talado", st.talado);
+        if (st.golpes > 0 && !st.talado) el.dataset.golpes = st.golpes; else delete el.dataset.golpes;
     });
     aplicarPosicionesEdificios();
 }
@@ -548,12 +558,60 @@ function aplicarPosicionesEdificios() {
         const el = document.querySelector(`[data-mover="${a.id}"]`);
         if (!el) continue;
         const p = posicionesEdificios[a.id];
-        colocar(el, p.x, p.y);
+        const st = estadoArbol(a.id);
+        // Un tocón es más bajo: se apoya en la misma base que tenía el árbol
+        const alto = st.talado ? a.h * ALTO_TOCON : a.h;
+        colocar(el, p.x, p.y + (a.h - alto));
         const img = el.querySelector("img");
         if (img) img.style.height = `${a.h * e.s}px`;
+        const tocon = el.querySelector(".tocon");
+        if (tocon) { tocon.style.width = `${a.h * ANCHO_TOCON * e.s}px`; tocon.style.height = `${alto * e.s}px`; }
     }
 }
 window.addEventListener("resize", aplicarPosicionesEdificios);
+
+// --- MADERA Y ÁRBOLES TALABLES ---
+// Con el hacha seleccionada, haz clic tres veces en un árbol desbloqueado para talarlo.
+// Suelta madera según su tier y se queda como tocón; vuelve a crecer en 60 segundos.
+const GOLPES_PARA_TALAR = 3;
+const MADERA_POR_TIER = { 1: 10, 2: 5, 3: 8 };
+const TIEMPO_CRECER_ARBOL = 60000;
+const ALTO_TOCON = 0.3;   // fracción de la altura del árbol que ocupa el tocón
+const ANCHO_TOCON = 0.45;
+let madera = 0;
+// Estado de cada árbol: talado, golpes dados y hora (ms) en que vuelve a crecer
+let estadoArboles = {};
+
+function estadoArbol(id) {
+    if (!estadoArboles[id]) estadoArboles[id] = { talado: false, golpes: 0, crecerEn: 0 };
+    return estadoArboles[id];
+}
+
+function talarArbol(a) {
+    if (nivel < a.nivel) { alert(`Este árbol se desbloquea en el nivel ${a.nivel}.`); return; }
+    const st = estadoArbol(a.id);
+    if (st.talado) return;
+    st.golpes++;
+    const el = document.querySelector(`[data-mover="${a.id}"]`);
+    if (el) { el.classList.remove("golpeado"); void el.offsetWidth; el.classList.add("golpeado"); }
+    if (st.golpes < GOLPES_PARA_TALAR) { renderArboles(); return; }
+    madera += MADERA_POR_TIER[a.tier];
+    st.talado = true;
+    st.golpes = 0;
+    st.crecerEn = Date.now() + TIEMPO_CRECER_ARBOL;
+    renderArboles(); actualizarHUD(); guardarPartida();
+}
+
+// Los tocones vuelven a crecer cuando llega su hora; la hora se guarda, así que sigue al recargar
+function revisarArboles() {
+    let cambio = false;
+    for (const a of ARBOLES) {
+        const st = estadoArbol(a.id);
+        if (st.talado && Date.now() >= st.crecerEn) { st.talado = false; st.crecerEn = 0; cambio = true; }
+    }
+    if (cambio) { renderArboles(); guardarPartida(); }
+}
+setInterval(revisarArboles, 1000);
 
 function cargarPartida() {
     const guardado = localStorage.getItem("miGranjaNeutra");
@@ -570,6 +628,8 @@ function cargarPartida() {
         
         inventarioSemillas = estado.inventarioSemillas || { semilla_basica: 5, semilla_rapida: 0, semilla_lenta: 0, semilla_maiz: 0 };
         inventarioCosechas = estado.inventarioCosechas || {};
+        madera = estado.madera || 0;
+        estadoArboles = estado.arboles || {};
         hotbar = hotbarGuardada(estado);
         semillaSeleccionada = hotbar.includes(estado.semillaSeleccionada) ? estado.semillaSeleccionada : null;
         // Sólo se usan posiciones guardadas con el formato actual; si no, las de diseño

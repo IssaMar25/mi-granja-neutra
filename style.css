@@ -624,6 +624,37 @@ body.modo-mano .edificio.arrastrando { cursor: grabbing; z-index: 5; }
 body.modo-mano .arbol { cursor: grab; }
 body.modo-mano .arbol.arrastrando { cursor: grabbing; z-index: 5; }
 .arbol.sin-imagen { width: 90px; height: 120px; border: 2px dashed #6a9f6a; border-radius: 50%; }
+/* Hacha: el árbol se puede clicar; golpes, temblor y tocón */
+body.modo-hacha .arbol:not(.bloqueado) { cursor: pointer; }
+.arbol.golpeado { animation: temblor-arbol 0.3s ease-in-out; }
+@keyframes temblor-arbol {
+    0%, 100% { transform: translateX(0) rotate(0deg); }
+    25% { transform: translateX(-4px) rotate(-1.5deg); }
+    75% { transform: translateX(4px) rotate(1.5deg); }
+}
+.arbol[data-golpes]::before {
+    content: attr(data-golpes) "/3";
+    position: absolute;
+    left: 50%;
+    top: -10px;
+    transform: translateX(-50%);
+    background: #3a2412;
+    color: #ffd24a;
+    border: 1px solid #ffd24a;
+    border-radius: 8px;
+    padding: 1px 6px;
+    font-size: 13px;
+    pointer-events: none;
+    z-index: 1;
+}
+.arbol .tocon {
+    display: none;
+    border-radius: 50% / 40%;
+    background: radial-gradient(ellipse at 50% 40%, #e0a868 0 30%, #b9783f 31% 60%, #7a4a26 61%);
+    box-shadow: inset 0 -6px 0 #4e2f17, 0 4px 6px rgba(0, 0, 0, 0.5);
+}
+.arbol.talado .tocon { display: block; }
+.arbol.talado img { display: none; }
 #zona-visitantes {
     position: absolute;
     inset: 0;
