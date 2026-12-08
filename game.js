@@ -274,11 +274,12 @@ function renderArboles() {
         }
         const bloqueado = nivel < a.nivel;
         // Fila superior, juntos: cada árbol tiene su hueco fijo (se puede mover al desbloquearlo)
-        const hueco = { x: 200 + i * 125, y: 8 };
+        // Centros separados lo justo para que las copas se toquen sin encimarse
+        const SEPARACION_X = [0, 127, 265];
+        const hueco = { x: 180 + SEPARACION_X[i], y: 8 };
         if (el.classList.contains("bloqueado") && !bloqueado) posicionesEdificios[a.id] = { dx: hueco.x, dy: hueco.y };
         if (!bloqueado && posicionesEdificios[a.id].dx === null) posicionesEdificios[a.id] = { dx: hueco.x, dy: hueco.y };
         el.classList.toggle("bloqueado", bloqueado);
-        el.title = bloqueado ? `Árbol tier ${a.tier}: se desbloquea en el nivel ${a.nivel}` : `Árbol tier ${a.tier}`;
         if (bloqueado) {
             el.style.left = `${hueco.x}px`;
             el.style.top = `${hueco.y}px`;
