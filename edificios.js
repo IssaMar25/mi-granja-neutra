@@ -36,7 +36,8 @@
         document.querySelectorAll(".edificio, .arbol").forEach(o => {
             if (o === el || o.hidden) return;
             const p = posicionesEdificios[o.dataset.mover];
-            if (p && p.dx === null) return; // aún sin colocar: no bloquea
+            // Bloqueados: fijos y siempre bloquean; sin colocar: no bloquean todavía
+            if (!o.classList.contains("bloqueado") && p && p.dx === null) return;
             lista.push({ clave: o.dataset.mover || o.id, c: cajaVisible(o) });
         });
         return lista;
@@ -56,7 +57,7 @@
         let cambio = false;
         document.querySelectorAll(".arbol").forEach(el => {
             const p = posicionesEdificios[el.dataset.mover];
-            if (el.hidden || !p || p.dx !== null) return;
+            if (el.classList.contains("bloqueado") || !p || p.dx !== null) return;
             let mejor = null;
             for (let y = 8; y < z.height - 40; y += 20) {
                 for (let x = 8; x < z.width - 40; x += 20) {
@@ -81,7 +82,7 @@
 
     document.addEventListener("pointerdown", e => {
         const el = e.target.closest("[data-mover]");
-        if (!el || semillaSeleccionada !== "mano" || el.hidden) return;
+        if (!el || semillaSeleccionada !== "mano" || el.hidden || el.classList.contains("bloqueado")) return;
         const id = el.dataset.mover;
         const p = posicionesEdificios[id];
         if (p.dx === null) return;

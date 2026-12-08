@@ -24,14 +24,14 @@ const POSICIONES_INICIALES = {
     arbol1: { dx: null, dy: null }, arbol2: { dx: null, dy: null }, arbol3: { dx: null, dy: null }
 };
 
-// Árboles (de prueba: los tres aparecen desde el nivel 1).
-// Progresión prevista: 2 tier 1 en nivel 1, tier 2 en nivel 5 y 15, tier 3 x2 en nivel 20.
+// Árboles: siempre visibles, pero bloqueados (con candado y fijos arriba) hasta su nivel
 const MAX_NIVEL = 20;
 const ARBOLES = [
-    { id: "arbol1", tier: 1, nivel: 1 },
-    { id: "arbol2", tier: 2, nivel: 1 },
-    { id: "arbol3", tier: 3, nivel: 1 }
+    { id: "arbol1", tier: 1, nivel: 1 },   // desbloqueado desde el nivel 1
+    { id: "arbol2", tier: 2, nivel: 6 },   // se desbloquea en el nivel 6
+    { id: "arbol3", tier: 3, nivel: 20 }   // se desbloquea en el nivel 20
 ];
+
 let posicionesEdificios = JSON.parse(JSON.stringify(POSICIONES_INICIALES));
 
 const granjaDiv = document.getElementById("granja");
@@ -256,16 +256,15 @@ function guardarPartida() {
     localStorage.setItem("miGranjaNeutra", JSON.stringify(estado));
 }
 
-// Crea los árboles dentro de la zona central y muestra sólo los del nivel actual
+// Crea los árboles en la zona central. Los bloqueados van fijos en la fila superior.
 function renderArboles() {
     const zona = document.getElementById("zona-central");
-    ARBOLES.forEach(a => {
+    ARBOLES.forEach((a, i) => {
         let el = zona.querySelector(`[data-mover="${a.id}"]`);
         if (!el) {
             el = document.createElement("button");
             el.className = `arbol arbol-t${a.tier}`;
             el.dataset.mover = a.id;
-            el.title = `Árbol tier ${a.tier}`;
             const img = document.createElement("img");
             img.src = `assets/arboles/tier${a.tier}.png`;
             img.alt = `Árbol tier ${a.tier}`;
@@ -273,7 +272,15 @@ function renderArboles() {
             el.appendChild(img);
             zona.appendChild(el);
         }
-        el.hidden = nivel < a.nivel;
+        const bloqueado = nivel < a.nivel;
+        // Recién desbloqueado: buscará un sitio libre en la granja
+        if (el.classList.contains("bloqueado") && !bloqueado) posicionesEdificios[a.id] = { dx: null, dy: null };
+        el.classList.toggle("bloqueado", bloqueado);
+        el.title = bloqueado ? `Árbol tier ${a.tier}: se desbloquea en el nivel ${a.nivel}` : `Árbol tier ${a.tier}`;
+        if (bloqueado) {
+            el.style.left = `${8 + i * 240}px`;
+            el.style.top = "8px";
+        }
     });
     aplicarPosicionesEdificios();
     if (window.colocarArbolesPendientes) window.colocarArbolesPendientes();
@@ -284,6 +291,7 @@ function aplicarPosicionesEdificios() {
         const el = document.querySelector(`[data-mover="${id}"]`);
         const p = posicionesEdificios[id];
         if (!el || !p || p.dx === null) continue;
+        if (el.classList.contains("bloqueado")) continue; // fijo arriba, no se mueve
         if (el.classList.contains("arbol")) {
             // Los árboles van con posición absoluta dentro de la zona central
             el.style.left = `${p.dx}px`;
