@@ -26,17 +26,20 @@
 
     <!-- Contenedor Principal -->
     <div id="contenedor-principal">
-        <!-- Panel Izquierdo -->
-        <div id="panel-izquierdo">
-            <div class="icono-menu" id="menu-inicio">🏠</div>
-            <div class="icono-menu" id="menu-mercado">🛒</div>
-            <div class="icono-menu" id="menu-misiones">📜</div>
-            <div class="icono-menu" id="menu-ajustes">⚙️</div>
-        </div>
-
         <!-- Zona Central (Granja) -->
         <div id="zona-central">
             <div id="granja"></div>
+            <!-- Edificios (imágenes PNG; si falta el PNG se muestra el nombre) -->
+            <div id="edificios">
+                <button id="edificio-mercado" class="edificio" title="Mercado">
+                    <img src="assets/edificios/mercado.png" alt="Mercado" onerror="this.parentNode.classList.add('sin-imagen'); this.remove();">
+                    <span>Mercado</span>
+                </button>
+                <button id="edificio-casa" class="edificio" title="Casa">
+                    <img src="assets/edificios/casa.png" alt="Casa" onerror="this.parentNode.classList.add('sin-imagen'); this.remove();">
+                    <span>Casa</span>
+                </button>
+            </div>
             <!-- Visitantes (NPCs) que llegan con pedidos: los dibuja npcs.js -->
             <div id="npcs-visitantes"></div>
             

@@ -91,6 +91,8 @@ body {
 
 /* Granja - Ajustada para que no se salga */
 #granja {
+    margin-left: auto;   /* parcelas a la derecha, dejando espacio a la izquierda para árboles */
+    margin-right: 4%;
     display: grid;
     grid-template-columns: repeat(7, 11.1%);
     grid-template-rows: repeat(7, 11.4%);
@@ -144,8 +146,7 @@ body {
 #hotbar {
     position: absolute;
     bottom: 10px;
-    left: 50%;
-    transform: translateX(-50%);
+    right: 4%;
     display: flex;
     gap: 10px;
     background: rgba(20, 20, 20, 0.9);
@@ -259,6 +260,47 @@ body {
     font-size: clamp(10px, 0.9vw, 12px);
 }
 
+/* Edificios con imagen PNG (mercado y casa) */
+#edificios {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.edificio {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.edificio:hover { background: none; filter: brightness(1.1); }
+.edificio span {
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 0 1px 3px #000;
+}
+.edificio img { height: 150px; width: auto; image-rendering: pixelated; }
+.edificio.sin-imagen {
+    width: 120px;
+    height: 110px;
+    border: 2px dashed #ad8b62;
+    border-radius: 8px;
+    background: rgba(20, 16, 14, 0.5);
+}
+
+#edificio-mercado { left: 12%; top: 62%; }
+#edificio-casa { left: 26%; top: 70%; }
+
 /* Visitantes (NPCs): sólo los visitantes reciben clics */
 #npcs-visitantes {
     position: absolute;
@@ -269,10 +311,10 @@ body {
 
 .visitante {
     position: absolute;
-    transform: translate(-50%, -100%);
+    transform: translate(-100%, -100%);
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-end;
     pointer-events: auto;
     cursor: pointer;
 }
@@ -320,8 +362,7 @@ body {
 .visitante .globito {
     position: absolute;
     bottom: calc(100% + 6px);
-    left: 50%;
-    transform: translateX(-50%);
+    right: 0;
     width: 230px;
     background: #f5ecd0;
     color: #3b2a14;

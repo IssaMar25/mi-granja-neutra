@@ -27,9 +27,9 @@ const MAX_VISITANTES = 3;
 const TIEMPO_ESPERA_MS = 120000;          // cuánto espera el visitante antes de irse
 const PROB_MISTICO = 0.25;                // probabilidad de que llegue un místico
 const SLOTS_LLEGADA = [                   // puntos fijos donde aparecen (a la derecha de la granja)
-    { left: "88%", top: "46%" },
-    { left: "88%", top: "66%" },
-    { left: "88%", top: "84%" }
+    { left: "calc(100% - 3px)", top: "46%" },
+    { left: "calc(100% - 3px)", top: "66%" },
+    { left: "calc(100% - 3px)", top: "84%" }
 ];
 
 let visitantes = []; // { id, personaje, item, cantidad, recompensa, expira, slot, el, barra }
@@ -127,19 +127,6 @@ function entregar(v) {
     actualizarHUD(); guardarPartida();
 }
 
-// Panel 📜: lista de visitantes actuales (sólo lectura)
-function abrirMisiones() {
-    if (visitantes.length === 0) {
-        abrirPanel("Visitantes", "<p>Por ahora no hay nadie en la granja. Vuelve en un momento.</p>");
-        return;
-    }
-    let html = "<p>Haz clic en un visitante de la granja para ver su pedido:</p>";
-    visitantes.forEach(v => {
-        html += `<p>• ${v.personaje.nombre}: ${v.cantidad}× ${SEMILLAS[v.item].cosecha}</p>`;
-    });
-    abrirPanel("Visitantes", html);
-}
-
 function tickVisitantes() {
     const ahora = Date.now();
     // Quitar a los que ya se fueron y actualizar la barra de tiempo
@@ -157,5 +144,4 @@ function tickVisitantes() {
     }
 }
 
-document.getElementById("menu-misiones").addEventListener("click", abrirMisiones);
 setInterval(tickVisitantes, 1000);

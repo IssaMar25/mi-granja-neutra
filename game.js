@@ -248,9 +248,12 @@ document.querySelectorAll(".slot").forEach(slot => {
     });
 });
 
-document.getElementById("menu-mercado").addEventListener("click", abrirMercado);
 document.getElementById("btnCerrarPanel").addEventListener("click", cerrarPanel);
 document.getElementById("btnMercado").addEventListener("click", abrirMercado);
+document.getElementById("edificio-mercado").addEventListener("click", abrirMercado);
+document.getElementById("edificio-casa").addEventListener("click", () => {
+    abrirPanel("Casa", "<p>Próximamente: aquí podrás construir tus casitas.</p>");
+});
 document.getElementById("btnGuardar").addEventListener("click", guardarPartida);
 
 document.getElementById("btnComprarBasica").addEventListener("click", () => {
