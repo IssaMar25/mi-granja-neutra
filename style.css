@@ -173,7 +173,7 @@ body {
 
 /* Panel Derecho */
 #panel-derecho {
-    width: clamp(220px, 20vw, 360px);
+    width: clamp(286px, 26vw, 468px);
     height: 100%;
     min-height: 0;
     align-self: stretch;
