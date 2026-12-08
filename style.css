@@ -307,6 +307,15 @@ body {
 
 
 /* Visitantes (NPCs): sólo los visitantes reciben clics */
+/* Columnas laterales: la de la izquierda vacía equilibra el conjunto
+   para que quede centrado; la de la derecha aloja a los visitantes */
+#zona-izquierda { flex: 1; }
+#zona-visitantes {
+    flex: 1;
+    position: relative;
+    min-width: 0;
+}
+
 #npcs-visitantes {
     position: absolute;
     inset: 0;
@@ -316,10 +325,10 @@ body {
 
 .visitante {
     position: absolute;
-    transform: translate(-100%, -100%);
+    transform: translate(-50%, -100%);
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
+    align-items: center;
     pointer-events: auto;
     cursor: pointer;
 }
@@ -367,7 +376,8 @@ body {
 .visitante .globito {
     position: absolute;
     bottom: calc(100% + 6px);
-    right: 0;
+    left: 50%;
+    transform: translateX(-50%);
     width: 230px;
     background: #f5ecd0;
     color: #3b2a14;

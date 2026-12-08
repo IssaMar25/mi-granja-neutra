@@ -27,9 +27,9 @@ const MAX_VISITANTES = 3;
 const TIEMPO_ESPERA_MS = 120000;          // cuánto espera el visitante antes de irse
 const PROB_MISTICO = 0.25;                // probabilidad de que llegue un místico
 const SLOTS_LLEGADA = [                   // puntos fijos donde aparecen (a la derecha de la granja)
-    { left: "calc(100% - 3px)", top: "46%" },
-    { left: "calc(100% - 3px)", top: "66%" },
-    { left: "calc(100% - 3px)", top: "84%" }
+    { left: "50%", top: "46%" },
+    { left: "50%", top: "66%" },
+    { left: "50%", top: "84%" }
 ];
 
 let visitantes = []; // { id, personaje, item, cantidad, recompensa, expira, slot, el, barra }
