@@ -274,9 +274,9 @@ function renderArboles() {
         }
         const bloqueado = nivel < a.nivel;
         // Fila superior, juntos: cada árbol tiene su hueco fijo (se puede mover al desbloquearlo)
-        // Centros separados lo justo para que las copas se toquen sin encimarse
-        const SEPARACION_X = [0, 127, 265];
-        const hueco = { x: 180 + SEPARACION_X[i], y: 8 };
+        // Copas separadas unos 30 px (ancho de cada copa + hueco), sin llegar a la granja
+        const SEPARACION_X = [0, 149, 310];
+        const hueco = { x: 110 + SEPARACION_X[i], y: 8 };
         if (el.classList.contains("bloqueado") && !bloqueado) posicionesEdificios[a.id] = { dx: hueco.x, dy: hueco.y };
         if (!bloqueado && posicionesEdificios[a.id].dx === null) posicionesEdificios[a.id] = { dx: hueco.x, dy: hueco.y };
         el.classList.toggle("bloqueado", bloqueado);
