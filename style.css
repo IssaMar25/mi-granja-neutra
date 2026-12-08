@@ -1,10 +1,15 @@
  * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
+    width: 100vw;
+    height: 100vh;
     background-color: #2c2c2c;
+    background-image: url("assets/fondo.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
     color: #f0f0f0;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    height: 100vh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -12,7 +17,7 @@ body {
 
 /* --- HUD Superior --- */
 #hud-superior {
-    background: #1a1a1a;
+    background: rgba(0, 0, 0, 0.7);
     border-bottom: 2px solid #444;
     padding: 10px 20px;
     display: flex;
@@ -35,7 +40,7 @@ body {
     gap: 5px;
     font-size: 16px;
     font-weight: bold;
-    background: #333;
+    background: rgba(51, 51, 51, 0.8);
     padding: 5px 10px;
     border-radius: 5px;
 }
@@ -52,7 +57,7 @@ body {
 /* Panel Izquierdo */
 #panel-izquierdo {
     width: 60px;
-    background: #1a1a1a;
+    background: rgba(0, 0, 0, 0.7);
     border-right: 2px solid #444;
     display: flex;
     flex-direction: column;
@@ -74,7 +79,7 @@ body {
 /* Zona Central (Granja) */
 #zona-central {
     flex: 1;
-    background: url("assets/fondo.jpg") center / cover no-repeat;
+    background: transparent;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -90,7 +95,7 @@ body {
     grid-template-columns: repeat(7, 1fr);
     grid-template-rows: repeat(7, 1fr);
     gap: 6px;
-    background: #5c4033;
+    background: rgba(92, 64, 51, 0.78);
     padding: 15px;
     border-radius: 10px;
     border: 3px solid #2e1f12;
@@ -103,7 +108,7 @@ body {
 }
 
 .parcela {
-    background-color: #3e2723;
+    background-color: rgba(62, 39, 35, 0.82);
     border: 2px solid #2e1f12;
     border-radius: 6px;
     display: flex;
@@ -115,16 +120,16 @@ body {
     transition: background-color 0.2s;
 }
 
-.parcela:hover { background-color: #4e342e; }
+.parcela:hover { background-color: rgba(78, 52, 46, 0.9); }
 .parcela.creciendo { background-color: #7cb342; }
 .parcela.lista { background-color: #ffeb3b; box-shadow: 0 0 10px #ffeb3b; }
 
 .parcela.bloqueada {
-    background-color: #2c2c2c;
+    background-color: rgba(44, 44, 44, 0.85);
     border: 2px dashed #555;
     color: #777;
 }
-.parcela.bloqueada:hover { background-color: #3a3a3a; border-color: #ffeb3b; color: #ffeb3b; }
+.parcela.bloqueada:hover { background-color: rgba(58, 58, 58, 0.9); border-color: #ffeb3b; color: #ffeb3b; }
 
 /* Hotbar - Fija en la parte inferior de la zona central */
 #hotbar {
@@ -134,7 +139,7 @@ body {
     transform: translateX(-50%);
     display: flex;
     gap: 10px;
-    background: #1a1a1a;
+    background: rgba(0, 0, 0, 0.78);
     padding: 8px;
     border-radius: 10px;
     border: 2px solid #444;
@@ -144,7 +149,7 @@ body {
 .slot {
     width: 50px;
     height: 50px;
-    background: #333;
+    background: rgba(51, 51, 51, 0.82);
     border: 2px solid #555;
     border-radius: 8px;
     display: flex;
@@ -169,7 +174,7 @@ body {
 /* Panel Derecho */
 #panel-derecho {
     width: 300px;
-    background: #1a1a1a;
+    background: rgba(0, 0, 0, 0.7);
     border-left: 2px solid #444;
     display: flex;
     flex-direction: column;
@@ -177,7 +182,7 @@ body {
 }
 
 #titulo-panel {
-    background: #333;
+    background: rgba(51, 51, 51, 0.8);
     padding: 10px;
     text-align: center;
     border-bottom: 2px solid #444;
@@ -201,7 +206,7 @@ body {
 
 /* Controles de Compra (abajo del todo) */
 #controles-compra {
-    background: #1a1a1a;
+    background: rgba(0, 0, 0, 0.7);
     border-top: 2px solid #444;
     padding: 10px;
     display: flex;
