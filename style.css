@@ -17,8 +17,8 @@ body {
 
 /* --- HUD Superior --- */
 #hud-superior {
-    background-color: rgba(20, 20, 20, 0.85);
-    border-bottom: 2px solid #444;
+    background-color: transparent; /* el bosque llena toda la pantalla */
+    border-bottom: 0;
     padding: 10px 20px;
     display: flex;
     justify-content: space-between;
@@ -57,8 +57,8 @@ body {
 /* Panel Izquierdo */
 #panel-izquierdo {
     width: 60px;
-    background-color: rgba(20, 20, 20, 0.85);
-    border-right: 2px solid #444;
+    background-color: transparent; /* el bosque llena toda la pantalla */
+    border-right: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -397,8 +397,8 @@ body {
 
 /* Controles de Compra (abajo del todo) */
 #controles-compra {
-    background-color: rgba(20, 20, 20, 0.85);
-    border-top: 2px solid #444;
+    background-color: transparent; /* el bosque llena toda la pantalla */
+    border-top: 0;
     padding: 10px;
     display: flex;
     justify-content: center;
