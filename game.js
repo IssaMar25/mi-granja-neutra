@@ -143,7 +143,11 @@ function renderGranja() {
                 div.innerHTML = imgSemilla(p.tipo, 1, "sprite-semilla");
             }
             else if (p.estado === "creciendo") div.innerHTML = imgSemilla(p.tipo, 2, "sprite-semilla");
-            else if (p.estado === "lista") div.innerHTML = imgSemilla(p.tipo, 3, "sprite-semilla");
+            else if (p.estado === "lista") {
+                div.innerHTML = imgSemilla(p.tipo, 3, "sprite-semilla");
+                // El brillo de contorno usa la misma imagen madura (variable CSS --sprite)
+                div.style.setProperty("--sprite", `url("${rutaSemilla(p.tipo, 3)}")`);
+            }
         }
         
         div.addEventListener("click", () => clickParcela(index));

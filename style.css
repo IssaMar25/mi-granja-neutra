@@ -399,39 +399,44 @@ body {
 /* Crecimiento: colores un poco más vivos */
 .parcela.creciendo .sprite-semilla { filter: saturate(1.15) brightness(1.04); }
 
-/* Lista para cosechar: la imagen solo gana color (sin desenfoque ni sombras sobre el sprite).
-   El brillo es un halo detrás de la semilla y dos destellos encima de la copa. */
+/* Lista para cosechar: brillo que sigue el contorno de la semilla y polvo de hada alrededor.
+   El sprite se dibuja nítido encima; detrás va una copia con resplandor que sigue su silueta. */
 .parcela.lista { position: relative; }
 .parcela.lista .sprite-semilla { filter: saturate(1.25) brightness(1.06); }
 .parcela.lista::before {
     content: "";
     position: absolute;
-    inset: -14%;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 240, 160, 0) 52%, rgba(255, 240, 160, 0.6) 66%, rgba(255, 235, 59, 0.25) 80%, rgba(255, 235, 59, 0) 92%);
+    left: 50%;
+    bottom: 18%;
+    width: 110.4%;
+    height: 110.4%;
+    transform: translateX(-50%);
+    background: var(--sprite) center / contain no-repeat;
+    filter: drop-shadow(0 0 2px #fff6b0) drop-shadow(0 0 5px #ffeb3b);
     pointer-events: none;
-    animation: halo-magico 2s ease-in-out infinite;
+    animation: brillo-contorno 2s ease-in-out infinite;
 }
 .parcela.lista::after {
     content: "";
     position: absolute;
-    top: 12%;
-    right: 14%;
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background: #ffffff;
-    box-shadow: 0 0 4px 1px rgba(255, 255, 255, 0.8);
+    inset: -30%;
     pointer-events: none;
-    animation: destello 1.6s ease-in-out infinite;
+    background-image:
+        radial-gradient(circle at 12% 18%, #ffffff 0, #ffffff 2px, rgba(255, 246, 176, 0) 6px),
+        radial-gradient(circle at 86% 12%, #fff6b0 0, #fff6b0 2px, rgba(255, 246, 176, 0) 6px),
+        radial-gradient(circle at 93% 60%, #ffffff 0, #ffffff 2px, rgba(255, 246, 176, 0) 6px),
+        radial-gradient(circle at 7% 70%, #fff6b0 0, #fff6b0 2px, rgba(255, 246, 176, 0) 6px),
+        radial-gradient(circle at 50% 3%, #ffffff 0, #ffffff 2px, rgba(255, 246, 176, 0) 6px),
+        radial-gradient(circle at 74% 93%, #fff6b0 0, #fff6b0 2px, rgba(255, 246, 176, 0) 6px);
+    animation: polvo-hada 1.8s ease-in-out infinite;
 }
-@keyframes halo-magico {
-    0%, 100% { opacity: 0.6; transform: scale(0.96); }
-    50% { opacity: 1; transform: scale(1.04); }
+@keyframes brillo-contorno {
+    0%, 100% { opacity: 0.75; }
+    50% { opacity: 1; }
 }
-@keyframes destello {
-    0%, 100% { opacity: 0; transform: scale(0.4); }
-    50% { opacity: 1; transform: scale(1.3); }
+@keyframes polvo-hada {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
     .parcela.lista::before,
