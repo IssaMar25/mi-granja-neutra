@@ -113,6 +113,7 @@ body {
 }
 
 .parcela {
+    position: relative;
     background-color: transparent;
     border: 0;
     border-radius: 10px;
@@ -177,9 +178,14 @@ body {
 .slot .icono img { display: block; width: 42px; height: 42px; object-fit: contain; pointer-events: none; }
 /* Semillas en la parcela: cada fase ocupa una parte del cuadro, que crece con la planta.
    object-fit mantiene la proporción; la flexbox de la parcela la centra. */
+/* La base de la semilla queda siempre por encima del borde inferior de la parcela
+   (18% desde abajo); la copa puede salir hacia arriba. */
 .sprite-semilla {
+    position: absolute;
+    left: 50%;
+    bottom: 18%;
+    transform: translateX(-50%);
     object-fit: contain;
-    flex-shrink: 0; /* que el tamaño por fase no lo encoja la parcela */
     pointer-events: none;
     image-rendering: auto;
 }
