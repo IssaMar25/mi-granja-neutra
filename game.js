@@ -15,22 +15,34 @@ let parcelas = [];
 let inventarioSemillas = { semilla_basica: 5, semilla_rapida: 0, semilla_lenta: 0, semilla_maiz: 0 };
 let inventarioCosechas = {};
 let semillaSeleccionada = "semilla_basica";
-// Versión del formato de guardado. Si cambia, las posiciones guardadas se descartan.
-const VERSION_GUARDADO = 3;
+// ESCENA. Todo lo que va sobre el fondo se coloca en coordenadas de la imagen de fondo
+// (assets/fondo-bosque.jpg, 1376x768). El fondo se muestra "cover", así que cada punto
+// de la imagen se convierte a píxeles de la ventana con escena(). Resultado: cada objeto
+// queda sobre el mismo punto del fondo en cualquier pantalla, y las posiciones que mueve
+// el jugador se guardan en estas mismas coordenadas: no cambian al recargar.
+const FONDO = { w: 1376, h: 768 };
+// Versión del formato de guardado. Si no coincide, se usan las posiciones de diseño.
+const VERSION_GUARDADO = 4;
 const MAX_NIVEL = 20;
 
-// Árboles: siempre visibles. Los bloqueados se ven apagados con candado, pero también se mueven.
-// Posición inicial como fracción de la zona central: x = izquierda / ancho, y = arriba / alto.
+const GRANJA = { x: 642, y: 110, w: 487, h: 450 };
+const ALTURA_EDIFICIO = 200;
+const EDIFICIOS = [
+    { id: "mercado", x: 201, y: 330 },
+    { id: "casa", x: 413, y: 330 }
+];
+// Árboles: siempre visibles. Los bloqueados se ven apagados con candado, pero se mueven igual.
+// h = altura del dibujo en coordenadas de la imagen.
 const ARBOLES = [
-    { id: "arbol1", tier: 1, nivel: 1,  fx: 0.086, fy: 0.258 }, // a la izquierda de la tienda
-    { id: "arbol2", tier: 2, nivel: 6,  fx: 0.189, fy: 0.000 }, // arriba, en medio del lado izquierdo
-    { id: "arbol3", tier: 3, nivel: 20, fx: 0.299, fy: -0.050 }  // arriba
+    { id: "arbol1", tier: 1, nivel: 1,  x: 100, y: 227, h: 225 }, // a la izquierda de la tienda
+    { id: "arbol2", tier: 2, nivel: 6,  x: 263, y: 110, h: 245 }, // arriba, en medio del lado izquierdo
+    { id: "arbol3", tier: 3, nivel: 20, x: 413, y: 100, h: 265 }  // arriba
 ];
 
-// Edificios: desplazamiento en píxeles respecto a su lugar CSS.
-// Árboles: fracción de la zona central (así se ven igual en cualquier pantalla).
-const POSICIONES_INICIALES = { mercado: { dx: 0, dy: 0 }, casa: { dx: 0, dy: 0 } };
-for (const a of ARBOLES) POSICIONES_INICIALES[a.id] = { dx: a.fx, dy: a.fy };
+// Posiciones de diseño (coordenadas de la imagen). Edificios y árboles son movibles.
+const POSICIONES_INICIALES = {};
+for (const e of EDIFICIOS) POSICIONES_INICIALES[e.id] = { x: e.x, y: e.y };
+for (const a of ARBOLES) POSICIONES_INICIALES[a.id] = { x: a.x, y: a.y };
 
 let posicionesEdificios = JSON.parse(JSON.stringify(POSICIONES_INICIALES));
 
@@ -257,35 +269,30 @@ function guardarPartida() {
 }
 
 // Crea los árboles en la zona central. Los bloqueados van fijos en la fila superior.
-function esArbol(id) {
-    return id.startsWith("arbol");
+// Escala y desplazamiento de la imagen de fondo (cover, centrada) para la ventana actual
+function escena() {
+    const W = window.innerWidth, H = window.innerHeight;
+    const s = Math.max(W / FONDO.w, H / FONDO.h);
+    return { s, ox: (W - FONDO.w * s) / 2, oy: (H - FONDO.h * s) / 2 };
 }
 
-function tamanoZona() {
-    const z = document.getElementById("zona-central");
-    return { w: z.clientWidth, h: z.clientHeight };
-}
-
-// Posición actual en píxeles de un elemento movible (para arrastrar)
+// Posición en píxeles de la ventana de un edificio o árbol (para arrastrar)
 function posicionPx(id) {
-    const p = posicionesEdificios[id];
-    if (!esArbol(id)) return { x: p.dx, y: p.dy };
-    const z = tamanoZona();
-    return { x: p.dx * z.w, y: p.dy * z.h };
+    const e = escena(), p = posicionesEdificios[id];
+    return { x: e.ox + p.x * e.s, y: e.oy + p.y * e.s };
 }
 
-// Guarda una posición en píxeles: los árboles la guardan como fracción de la zona
-function fijarPosicionPx(id, x, y) {
-    if (!esArbol(id)) { posicionesEdificios[id] = { dx: x, dy: y }; return; }
-    const z = tamanoZona();
-    posicionesEdificios[id] = { dx: x / z.w, dy: y / z.h };
+// Guarda una posición en píxeles de la ventana como coordenadas de la imagen de fondo
+function fijarPosicionPx(id, px, py) {
+    const e = escena();
+    posicionesEdificios[id] = { x: (px - e.ox) / e.s, y: (py - e.oy) / e.s };
 }
 
-// Crea los árboles en la zona central y los marca como bloqueados según el nivel
+// Crea los árboles dentro de la escena y los marca como bloqueados según el nivel
 function renderArboles() {
-    const zona = document.getElementById("zona-central");
+    const escenaDiv = document.getElementById("escena");
     ARBOLES.forEach(a => {
-        let el = zona.querySelector(`[data-mover="${a.id}"]`);
+        let el = escenaDiv.querySelector(`[data-mover="${a.id}"]`);
         if (!el) {
             el = document.createElement("button");
             el.className = `arbol arbol-t${a.tier}`;
@@ -295,28 +302,42 @@ function renderArboles() {
             img.alt = `Árbol tier ${a.tier}`;
             img.onerror = () => { el.classList.add("sin-imagen"); img.remove(); };
             el.appendChild(img);
-            zona.appendChild(el);
+            escenaDiv.appendChild(el);
         }
         el.classList.toggle("bloqueado", nivel < a.nivel);
     });
     aplicarPosicionesEdificios();
 }
 
+// Coloca granja, edificios y árboles según la ventana actual
 function aplicarPosicionesEdificios() {
-    const z = tamanoZona();
-    for (const id of Object.keys(POSICIONES_INICIALES)) {
-        const el = document.querySelector(`[data-mover="${id}"]`);
+    const e = escena();
+    const colocar = (el, x, y) => {
+        el.style.left = `${e.ox + x * e.s}px`;
+        el.style.top = `${e.oy + y * e.s}px`;
+    };
+    const granja = document.getElementById("granja");
+    colocar(granja, GRANJA.x, GRANJA.y);
+    granja.style.width = `${GRANJA.w * e.s}px`;
+    granja.style.height = `${GRANJA.h * e.s}px`;
+
+    for (const id of ["mercado", "casa"]) {
+        const el = document.getElementById(`edificio-${id}`);
         const p = posicionesEdificios[id];
-        if (!el || !p) continue;
-        if (esArbol(id)) {
-            el.style.left = `${p.dx * z.w}px`;
-            el.style.top = `${p.dy * z.h}px`;
-        } else {
-            el.style.left = `${p.dx}px`;
-            el.style.top = `${p.dy}px`;
-        }
+        colocar(el, p.x, p.y);
+        const img = el.querySelector("img");
+        if (img) img.style.height = `${ALTURA_EDIFICIO * e.s}px`;
+    }
+    for (const a of ARBOLES) {
+        const el = document.querySelector(`[data-mover="${a.id}"]`);
+        if (!el) continue;
+        const p = posicionesEdificios[a.id];
+        colocar(el, p.x, p.y);
+        const img = el.querySelector("img");
+        if (img) img.style.height = `${a.h * e.s}px`;
     }
 }
+window.addEventListener("resize", aplicarPosicionesEdificios);
 
 function cargarPartida() {
     const guardado = localStorage.getItem("miGranjaNeutra");
@@ -334,12 +355,12 @@ function cargarPartida() {
         inventarioSemillas = estado.inventarioSemillas || { semilla_basica: 5, semilla_rapida: 0, semilla_lenta: 0, semilla_maiz: 0 };
         inventarioCosechas = estado.inventarioCosechas || {};
         semillaSeleccionada = estado.semillaSeleccionada || "semilla_basica";
-        // Sólo se usan posiciones guardadas con el formato actual; si no, van las de por defecto
+        // Sólo se usan posiciones guardadas con el formato actual; si no, las de diseño
         posicionesEdificios = JSON.parse(JSON.stringify(POSICIONES_INICIALES));
         if (estado.version === VERSION_GUARDADO && estado.posicionesEdificios) {
             for (const id of Object.keys(POSICIONES_INICIALES)) {
                 const p = estado.posicionesEdificios[id];
-                if (p && Number.isFinite(p.dx) && Number.isFinite(p.dy)) posicionesEdificios[id] = { dx: p.dx, dy: p.dy };
+                if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) posicionesEdificios[id] = { x: p.x, y: p.y };
             }
         }
     } else {

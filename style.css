@@ -79,14 +79,16 @@ body {
 /* Zona Central (Granja) */
 #zona-central {
     flex: 1;
-    background: transparent;
-    /* Conjunto (edificios + granja) centrado en la zona */
-    display: flex;
-    justify-content: center;
-    align-items: center;
     position: relative;
-    padding: 20px;
-    overflow: visible; /* los árboles pueden asomar por arriba; la copa no se corta */
+    pointer-events: none; /* sólo la hotbar, los visitantes y los objetos de la escena reciben clics */
+}
+
+/* Escena: ocupa la ventana; granja, edificios y árboles se colocan dentro según escena() en game.js */
+#escena {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
 }
 
 /* Granja - Ajustada para que no se salga */
@@ -105,9 +107,8 @@ body {
     /* El ancho sale de la altura disponible, así la caja conserva la
        proporción de parcelas.png: la imagen no se estira y no quedan
        márgenes. Se deja espacio para la barra superior y la hotbar. */
-    width: min(550px, calc((100vh - 260px) * 818 / 756));
-    aspect-ratio: 818 / 756;
-    position: relative;
+    position: absolute;
+    pointer-events: auto;
     z-index: 1;
 }
 
@@ -154,6 +155,7 @@ body {
     border-radius: 10px;
     border: 2px solid #444;
     z-index: 5;
+    pointer-events: auto;
 }
 
 .slot {
@@ -262,23 +264,8 @@ body {
 
 /* Edificios con imagen PNG (mercado y casa) */
 /* Edificios y granja en una fila, alineados por la base */
-#conjunto {
-    display: flex;
-    align-items: flex-end;
-    gap: 3%;
-    margin-bottom: 110px; /* deja sitio para la hotbar, que va centrada abajo */
-}
-
-#edificios {
-    display: flex;
-    justify-content: flex-end;
-    align-items: flex-end;
-    gap: 3%;
-    pointer-events: none;
-}
-
 .edificio {
-    position: relative; /* se desplaza con la herramienta ✋ */
+    position: absolute; /* posición en la escena; se mueve con la herramienta ✋ */
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -310,15 +297,6 @@ body.modo-mano .edificio.arrastrando { cursor: grabbing; z-index: 5; }
 
 
 /* Visitantes (NPCs): sólo los visitantes reciben clics */
-/* Columnas laterales: la de la izquierda vacía equilibra el conjunto
-   para que quede centrado; la de la derecha aloja a los visitantes */
-/* Zona izquierda: ocupa toda la altura; aquí viven los árboles */
-#zona-izquierda {
-    flex: 1;
-    align-self: stretch;
-    position: relative;
-    min-width: 0;
-}
 .arbol {
     position: absolute;
     left: 0;
@@ -347,18 +325,13 @@ body.modo-mano .edificio.arrastrando { cursor: grabbing; z-index: 5; }
     text-shadow: 0 2px 6px #000;
     pointer-events: none;
 }
-/* Árboles algo más altos que las casas (casa: 200px de caja, ~164px de dibujo) */
-.arbol.arbol-t1 img { height: 225px; }
-.arbol.arbol-t2 img { height: 245px; }
-.arbol.arbol-t3 img { height: 265px; }
 body.modo-mano .arbol { cursor: grab; }
 body.modo-mano .arbol.arrastrando { cursor: grabbing; z-index: 5; }
 .arbol.sin-imagen { width: 90px; height: 120px; border: 2px dashed #6a9f6a; border-radius: 50%; }
 #zona-visitantes {
-    flex: 1;
-    align-self: stretch; /* ocupa toda la altura de la zona */
-    position: relative;
-    min-width: 0;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
 }
 
 #npcs-visitantes {

@@ -28,11 +28,9 @@
     <div id="contenedor-principal">
         <!-- Zona Central (Granja) -->
         <div id="zona-central">
-            <!-- Zona izquierda: los árboles los crea game.js según el nivel -->
-            <div id="zona-izquierda"></div>
-            <div id="conjunto">
-            <!-- Edificios (imágenes PNG; si falta el PNG se muestra el nombre) -->
-            <div id="edificios">
+            <!-- Escena: granja, edificios y árboles en coordenadas de la imagen de fondo (ver game.js) -->
+            <div id="escena">
+                <div id="granja"></div>
                 <button id="edificio-mercado" class="edificio" data-mover="mercado" title="Mercado">
                     <img src="assets/edificios/mercado.png" alt="Mercado" onerror="this.parentNode.classList.add('sin-imagen'); this.remove();">
                     <span>Mercado</span>
@@ -42,13 +40,11 @@
                     <span>Casa</span>
                 </button>
             </div>
-            <div id="granja"></div>
-            </div>
-            <!-- Columna derecha: aquí aparecen los visitantes (NPCs), los dibuja npcs.js -->
+            <!-- Visitantes (NPCs), los dibuja npcs.js -->
             <div id="zona-visitantes">
                 <div id="npcs-visitantes"></div>
             </div>
-            
+
             <!-- Hotbar -->
             <div id="hotbar">
                 <div class="slot selected" data-tipo="semilla_basica">
