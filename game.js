@@ -158,8 +158,8 @@ function abrirPanel(titulo, contenidoHTML, esMercado = false) {
     document.getElementById("pedidos-slots").classList.toggle("oculto", !esMercado);
     btnCerrar.classList.remove("oculto");
 
-    // Asegurarse de que el panel sea visible
-    panel.style.display = "flex";
+    // Mostrar la ventana centrada
+    panel.classList.add("abierto");
 }
 
 // Precio fijo por cosecha (antes cambiaba cada vez que se abría el mercado)
@@ -193,6 +193,7 @@ function abrirMercado() {
 }
 
 function cerrarPanel() {
+    document.getElementById("panel-derecho").classList.remove("abierto");
     document.getElementById("contenido-panel").classList.remove("oculto");
     document.getElementById("mercado-slots").classList.add("oculto");
     document.getElementById("pedidos-slots").classList.add("oculto");

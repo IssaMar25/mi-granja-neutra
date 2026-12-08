@@ -27,9 +27,9 @@ const MAX_VISITANTES = 3;
 const TIEMPO_ESPERA_MS = 120000;          // cuánto espera el visitante antes de irse
 const PROB_MISTICO = 0.25;                // probabilidad de que llegue un místico
 const SLOTS_LLEGADA = [                   // puntos fijos donde aparecen (a la derecha de la granja)
-    { left: "88%", top: "30%" },
-    { left: "88%", top: "55%" },
-    { left: "88%", top: "80%" }
+    { left: "88%", top: "46%" },
+    { left: "88%", top: "66%" },
+    { left: "88%", top: "84%" }
 ];
 
 let visitantes = []; // { id, personaje, item, cantidad, recompensa, expira, slot, el, barra }
@@ -68,9 +68,10 @@ function crearElemento(v) {
         <div class="burbuja">${v.cantidad}× ${SEMILLAS[v.item].cosecha}</div>
         <img src="${RUTA_NPCS + v.personaje.ruta}" alt="${v.personaje.nombre}">
         <div class="barra-tiempo"><div></div></div>`;
-    el.addEventListener("click", () => abrirDialogo(v));
+    el.addEventListener("click", () => alternarGlobito(v));
     contenedorVisitantes.appendChild(el);
     v.el = el;
+    v.globito = null;
     v.barra = el.querySelector(".barra-tiempo div");
 }
 
@@ -79,24 +80,40 @@ function quitarVisitante(v) {
     visitantes = visitantes.filter(x => x.id !== v.id);
 }
 
-function abrirDialogo(v) {
+// Globito de diálogo encima del visitante (un clic lo abre, otro lo cierra)
+function alternarGlobito(v) {
+    if (v.globito) {
+        cerrarGlobito(v);
+        return;
+    }
+    visitantes.forEach(otro => { if (otro !== v) cerrarGlobito(otro); });
+    abrirGlobito(v);
+}
+
+function cerrarGlobito(v) {
+    if (v.globito) v.globito.remove();
+    v.globito = null;
+    if (v.el) v.el.classList.remove("abierto");
+}
+
+function abrirGlobito(v) {
     const tiene = (inventarioCosechas[v.item] || 0) >= v.cantidad;
-    const html = `
-        <div class="dialogo-npc">
-            <img src="${RUTA_NPCS + v.personaje.ruta}" alt="${v.personaje.nombre}">
-            <p class="frase">"${v.personaje.frase}"</p>
-            <p>Pide: ${v.cantidad}× ${SEMILLAS[v.item].cosecha} (Tienes: ${inventarioCosechas[v.item] || 0})</p>
-            <p>Recompensa: ${v.recompensa}💰 y 30 XP</p>
-            <button id="btn-entregar-npc" ${tiene ? "" : "disabled"}>${tiene ? "Entregar" : "Faltan cosechas"}</button>
-            <button id="btn-despedir-npc">Despedir</button>
-        </div>`;
-    abrirPanel(v.personaje.nombre, html);
-    const btnEntregar = document.getElementById("btn-entregar-npc");
+    const g = document.createElement("div");
+    g.className = "globito";
+    g.innerHTML = `
+        <p class="frase">"${v.personaje.frase}"</p>
+        <p>Pide: ${v.cantidad}× ${SEMILLAS[v.item].cosecha} (Tienes: ${inventarioCosechas[v.item] || 0})</p>
+        <p>Recompensa: ${v.recompensa}💰 y 30 XP</p>
+        <button class="btn-entregar" ${tiene ? "" : "disabled"}>${tiene ? "Entregar" : "Faltan cosechas"}</button>
+        <button class="btn-despedir">Despedir</button>`;
+    // Los clics dentro del globito no deben cerrarlo
+    g.addEventListener("click", e => e.stopPropagation());
+    const btnEntregar = g.querySelector(".btn-entregar");
     if (btnEntregar) btnEntregar.addEventListener("click", () => entregar(v));
-    document.getElementById("btn-despedir-npc").addEventListener("click", () => {
-        quitarVisitante(v);
-        cerrarPanel();
-    });
+    g.querySelector(".btn-despedir").addEventListener("click", () => quitarVisitante(v));
+    v.el.appendChild(g);
+    v.globito = g;
+    v.el.classList.add("abierto");
 }
 
 function entregar(v) {
@@ -107,7 +124,7 @@ function entregar(v) {
     dinero += v.recompensa;
     quitarVisitante(v);
     ganarXP(30);
-    actualizarHUD(); guardarPartida(); cerrarPanel();
+    actualizarHUD(); guardarPartida();
 }
 
 // Panel 📜: lista de visitantes actuales (sólo lectura)

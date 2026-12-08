@@ -180,18 +180,24 @@ body {
 }
 
 /* Panel Derecho */
+/* Ventana centrada: sólo se muestra al abrir el mercado o la lista de visitantes */
 #panel-derecho {
-    width: clamp(286px, 26vw, 468px);
-    height: 100%;
-    min-height: 0;
-    align-self: stretch;
-    position: relative;
-    background: url("assets/image_9.png") center / auto 100% no-repeat;
+    display: none;
+    width: min(360px, calc(88vh * 436 / 768));
+    aspect-ratio: 436 / 768;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 50;
+    background: url("assets/image_9.png") center / 100% 100% no-repeat;
     image-rendering: crisp-edges;
     image-rendering: pixelated;
     border: 0;
     flex-shrink: 0;
 }
+
+#panel-derecho.abierto { display: block; }
 
 #titulo-panel {
     position: absolute;
@@ -308,6 +314,37 @@ body {
     width: 100%;
     background: #ffd54f;
 }
+
+/* Globito de diálogo del visitante, encima de su cabeza */
+.visitante .globito {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 230px;
+    background: #f5ecd0;
+    color: #3b2a14;
+    border: 2px solid #7a5a2a;
+    border-radius: 10px;
+    padding: 8px;
+    font-size: 13px;
+    text-align: center;
+    cursor: default;
+    z-index: 3;
+}
+
+.visitante .globito p { margin: 4px 0; }
+.visitante .globito button {
+    margin: 4px 2px 0;
+    padding: 4px 8px;
+    background: #654831;
+    color: #fff;
+    border: 1px solid #ad8b62;
+    border-radius: 5px;
+    cursor: pointer;
+}
+.visitante .globito button:disabled { opacity: 0.5; cursor: default; }
+.visitante.abierto .burbuja { display: none; }
 
 .dialogo-npc { text-align: center; }
 .dialogo-npc img { height: 140px; image-rendering: pixelated; }
