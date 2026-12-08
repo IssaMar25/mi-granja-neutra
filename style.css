@@ -296,7 +296,7 @@ body {
     color: #fff;
     text-shadow: 0 1px 3px #000;
 }
-.edificio img { height: 150px; width: auto; image-rendering: pixelated; }
+.edificio img { height: 135px; width: auto; image-rendering: pixelated; }
 .edificio.sin-imagen {
     width: 130px;
     height: 130px;
