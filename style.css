@@ -321,6 +321,7 @@ body.modo-mano .edificio.arrastrando { cursor: grabbing; z-index: 5; }
 }
 .arbol {
     position: absolute;
+    left: 2%;
     background: none;
     border: 0;
     padding: 0;
@@ -329,13 +330,11 @@ body.modo-mano .edificio.arrastrando { cursor: grabbing; z-index: 5; }
     line-height: 0;
 }
 .arbol img { display: block; width: auto; }
-.arbol:hover { filter: brightness(1.08); }
-.arbol[data-mover="arbol1"] { left: 2%; top: 3%; }
-.arbol[data-mover="arbol1"] img { height: 130px; }
-.arbol[data-mover="arbol2"] { left: 2%; top: 27%; }
-.arbol[data-mover="arbol2"] img { height: 155px; }
-.arbol[data-mover="arbol3"] { left: 2%; top: 52%; }
-.arbol[data-mover="arbol3"] img { height: 180px; }
+.arbol:hover, .arbol:focus, .arbol:active { background: none; outline: none; filter: brightness(1.08); }
+.arbol[hidden] { display: none; }
+.arbol.arbol-t1 img { height: 130px; }
+.arbol.arbol-t2 img { height: 155px; }
+.arbol.arbol-t3 img { height: 180px; }
 body.modo-mano .arbol { cursor: grab; }
 body.modo-mano .arbol.arrastrando { cursor: grabbing; z-index: 5; }
 .arbol.sin-imagen { width: 90px; height: 120px; border: 2px dashed #6a9f6a; border-radius: 50%; }

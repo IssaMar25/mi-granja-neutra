@@ -19,8 +19,21 @@ let semillaSeleccionada = "semilla_basica";
 // Edificios y árboles: desplazamiento (px) respecto a su lugar por defecto
 const POSICIONES_INICIALES = {
     mercado: { dx: 0, dy: 0 }, casa: { dx: 0, dy: 0 },
-    arbol1: { dx: 0, dy: 0 }, arbol2: { dx: 0, dy: 0 }, arbol3: { dx: 0, dy: 0 }
+    arbol1: { dx: 0, dy: 0 }, arbol1b: { dx: 0, dy: 0 },
+    arbol2: { dx: 0, dy: 0 }, arbol2b: { dx: 0, dy: 0 },
+    arbol3: { dx: 0, dy: 0 }, arbol3b: { dx: 0, dy: 0 }
 };
+
+// Árboles: cada uno aparece al alcanzar su nivel (de 20 niveles en total)
+const MAX_NIVEL = 20;
+const ARBOLES = [
+    { id: "arbol1",  tier: 1, nivel: 1  },
+    { id: "arbol1b", tier: 1, nivel: 1  },
+    { id: "arbol2",  tier: 2, nivel: 5  },
+    { id: "arbol2b", tier: 2, nivel: 15 },
+    { id: "arbol3",  tier: 3, nivel: 20 },
+    { id: "arbol3b", tier: 3, nivel: 20 }
+];
 let posicionesEdificios = JSON.parse(JSON.stringify(POSICIONES_INICIALES));
 
 const granjaDiv = document.getElementById("granja");
@@ -94,6 +107,7 @@ function actualizarHUD() {
 }
 
 function ganarXP(cantidad) {
+    if (nivel >= MAX_NIVEL) { xp = xpMax; actualizarHUD(); return; }
     xp += cantidad;
     if (xp >= xpMax) {
         xp -= xpMax;
@@ -101,6 +115,7 @@ function ganarXP(cantidad) {
         xpMax = Math.round(150 * Math.pow(nivel, 2.4));
         energia = energiaMax;
         alert(`¡Subiste al nivel ${nivel}!`);
+        renderArboles();
     }
     actualizarHUD();
 }
@@ -243,6 +258,29 @@ function guardarPartida() {
     localStorage.setItem("miGranjaNeutra", JSON.stringify(estado));
 }
 
+// Crea los árboles de la zona izquierda y muestra sólo los del nivel actual
+function renderArboles() {
+    const zona = document.getElementById("zona-izquierda");
+    ARBOLES.forEach((a, i) => {
+        let el = zona.querySelector(`[data-mover="${a.id}"]`);
+        if (!el) {
+            el = document.createElement("button");
+            el.className = `arbol arbol-t${a.tier}`;
+            el.dataset.mover = a.id;
+            el.title = `Árbol tier ${a.tier}`;
+            el.style.top = `${i * 15}%`; // apilados en la columna izquierda
+            const img = document.createElement("img");
+            img.src = `assets/arboles/tier${a.tier}.png`;
+            img.alt = `Árbol tier ${a.tier}`;
+            img.onerror = () => { el.classList.add("sin-imagen"); img.remove(); };
+            el.appendChild(img);
+            zona.appendChild(el);
+        }
+        el.hidden = nivel < a.nivel;
+    });
+    aplicarPosicionesEdificios();
+}
+
 function aplicarPosicionesEdificios() {
     for (const id of Object.keys(POSICIONES_INICIALES)) {
         const el = document.querySelector(`[data-mover="${id}"]`);
@@ -282,7 +320,7 @@ function cargarPartida() {
     renderGranja();
     renderHotbar();
     actualizarHUD();
-    aplicarPosicionesEdificios();
+    renderArboles();
 }
 
 // Eventos
