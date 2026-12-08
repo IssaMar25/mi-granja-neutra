@@ -299,7 +299,7 @@ body.modo-mano .edificio.arrastrando { cursor: grabbing; z-index: 5; }
     color: #fff;
     text-shadow: 0 1px 3px #000;
 }
-.edificio img { height: 200px; width: auto; image-rendering: pixelated; }
+.edificio img { height: 200px; width: auto; image-rendering: auto; }
 .edificio.sin-imagen {
     width: 130px;
     height: 130px;
