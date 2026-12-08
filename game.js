@@ -274,9 +274,11 @@ function renderArboles() {
         }
         const bloqueado = nivel < a.nivel;
         // Fila superior, juntos: cada árbol tiene su hueco fijo (se puede mover al desbloquearlo)
-        // Copas separadas unos 30 px (ancho de cada copa + hueco), sin llegar a la granja
-        const SEPARACION_X = [0, 149, 310];
-        const hueco = { x: 110 + SEPARACION_X[i], y: 8 };
+        // Fila alineada por la base: todas apoyan en la misma línea; copas juntas (~12 px de hueco)
+        const ALTURA = [225, 245, 265];   // debe coincidir con style.css
+        const BASE_Y = 273;               // línea de apoyo de la fila (px dentro de la zona)
+        const POS_X = [120, 251, 394];    // izquierda de cada árbol, según el ancho de su copa
+        const hueco = { x: POS_X[i], y: BASE_Y - ALTURA[i] };
         if (el.classList.contains("bloqueado") && !bloqueado) posicionesEdificios[a.id] = { dx: hueco.x, dy: hueco.y };
         if (!bloqueado && posicionesEdificios[a.id].dx === null) posicionesEdificios[a.id] = { dx: hueco.x, dy: hueco.y };
         el.classList.toggle("bloqueado", bloqueado);
