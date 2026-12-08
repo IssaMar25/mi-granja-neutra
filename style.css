@@ -252,6 +252,67 @@ body {
     font-size: clamp(10px, 0.9vw, 12px);
 }
 
+/* Visitantes (NPCs): sólo los visitantes reciben clics */
+#npcs-visitantes {
+    position: absolute;
+    inset: 0;
+    z-index: 2; /* por encima de la granja */
+    pointer-events: none;
+}
+
+.visitante {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.visitante img {
+    height: 120px;
+    width: auto;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5));
+}
+
+.visitante:hover img { transform: translateY(-3px); }
+
+.visitante.mistico img {
+    filter: drop-shadow(0 0 6px #7fffd4) drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5));
+}
+
+.visitante .burbuja {
+    background: #f5ecd0;
+    color: #3b2a14;
+    border: 2px solid #7a5a2a;
+    border-radius: 10px;
+    padding: 2px 6px;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 4px;
+    white-space: nowrap;
+}
+
+.visitante .barra-tiempo {
+    width: 90px;
+    height: 6px;
+    background: #222;
+    border: 1px solid #000;
+    margin-top: 4px;
+}
+
+.visitante .barra-tiempo div {
+    height: 100%;
+    width: 100%;
+    background: #ffd54f;
+}
+
+.dialogo-npc { text-align: center; }
+.dialogo-npc img { height: 140px; image-rendering: pixelated; }
+.dialogo-npc .frase { font-style: italic; }
+
 /* Cuadros del mercado: superpuestos sobre los huecos de image_9.png (436x768).
    Porcentajes medidos sobre el PNG, así siguen al panel al cambiar de tamaño. */
 #mercado-slots {

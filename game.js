@@ -5,13 +5,6 @@
     semilla_maiz: { nombre: "Maíz", coste: 100, tiempo: 45000, ganancia: 200, xp: 50, emoji: "🌽", cosecha: "🌽" }
 };
 
-// Definición de NPCs y sus pedidos
-const NPCS = [
-    { id: "teodoro", nombre: "Teodoro el Panadero", pedido: "🥕", cantidad: 3, recompensa: 100, dialogo: "Necesito zanahorias para mi pastel." },
-    { id: "marta", nombre: "Marta la Cocinera", pedido: "🥬", cantidad: 2, recompensa: 120, dialogo: "Una ensalada fresca sería perfecta." },
-    { id: "bruno", nombre: "Bruno el Herrero", pedido: "🌽", cantidad: 1, recompensa: 250, dialogo: "El maíz me da energía para la forja." }
-];
-
 let dinero = 500; // Empezamos con más para probar
 let nivel = 1;
 let xp = 0;
@@ -199,25 +192,6 @@ function abrirMercado() {
     renderMercado();
 }
 
-function abrirMisiones() {
-    let html = "<p>Pedidos de los NPCs:</p>";
-    NPCS.forEach(npc => {
-        const tieneCantidad = inventarioCosechas[npc.pedido] >= npc.cantidad;
-        html += `
-            <div style="margin: 15px 0; border: 1px solid #555; padding: 10px; border-radius: 5px;">
-                <div style="font-weight: bold; color: #ffeb3b;">${npc.nombre}</div>
-                <div style="font-size: 14px; margin: 5px 0;">"${npc.dialogo}"</div>
-                <div>Pide: ${npc.cantidad}x ${npc.pedido} (Tienes: ${inventarioCosechas[npc.pedido] || 0})</div>
-                <div>Recompensa: ${npc.recompensa}💰</div>
-                <button onclick="entregar('${npc.id}')" style="margin-top:5px; width:100%;" ${tieneCantidad ? '' : 'disabled'}>
-                    ${tieneCantidad ? 'Entregar' : 'Faltan cosechas'}
-                </button>
-            </div>
-        `;
-    });
-    abrirPanel("Misiones", html);
-}
-
 function cerrarPanel() {
     document.getElementById("contenido-panel").classList.remove("oculto");
     document.getElementById("mercado-slots").classList.add("oculto");
@@ -235,23 +209,6 @@ function vender(tipo, precio) {
         actualizarHUD(); guardarPartida(); abrirMercado();
     }
 }
-
-function entregar(npcId) {
-    const npc = NPCS.find(n => n.id === npcId);
-    if (!npc) return;
-    
-    if (inventarioCosechas[npc.pedido] >= npc.cantidad) {
-        inventarioCosechas[npc.pedido] -= npc.cantidad;
-        if (inventarioCosechas[npc.pedido] === 0) delete inventarioCosechas[npc.pedido];
-        
-        dinero += npc.recompensa;
-        ganarXP(50); // XP extra por completar misión
-        alert(`¡Pedido completado! Has ganado ${npc.recompensa}💰 y 50 XP.`);
-        
-        actualizarHUD(); guardarPartida(); abrirMisiones();
-    }
-}
-// -----------------
 
 function guardarPartida() {
     const estado = { dinero, nivel, xp, xpMax, energia, energiaMax, parcelas, inventarioSemillas, inventarioCosechas, semillaSeleccionada };
@@ -291,7 +248,6 @@ document.querySelectorAll(".slot").forEach(slot => {
 });
 
 document.getElementById("menu-mercado").addEventListener("click", abrirMercado);
-document.getElementById("menu-misiones").addEventListener("click", abrirMisiones);
 document.getElementById("btnCerrarPanel").addEventListener("click", cerrarPanel);
 document.getElementById("btnMercado").addEventListener("click", abrirMercado);
 document.getElementById("btnGuardar").addEventListener("click", guardarPartida);
