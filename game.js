@@ -16,7 +16,12 @@ let inventarioSemillas = { semilla_basica: 5, semilla_rapida: 0, semilla_lenta: 
 let inventarioCosechas = {};
 let semillaSeleccionada = "semilla_basica";
 // Desplazamiento de cada edificio (px) respecto a su lugar por defecto
-let posicionesEdificios = { mercado: { dx: 0, dy: 0 }, casa: { dx: 0, dy: 0 } };
+// Edificios y árboles: desplazamiento (px) respecto a su lugar por defecto
+const POSICIONES_INICIALES = {
+    mercado: { dx: 0, dy: 0 }, casa: { dx: 0, dy: 0 },
+    arbol1: { dx: 0, dy: 0 }, arbol2: { dx: 0, dy: 0 }, arbol3: { dx: 0, dy: 0 }
+};
+let posicionesEdificios = JSON.parse(JSON.stringify(POSICIONES_INICIALES));
 
 const granjaDiv = document.getElementById("granja");
 const dineroSpan = document.getElementById("dinero");
@@ -239,10 +244,17 @@ function guardarPartida() {
 }
 
 function aplicarPosicionesEdificios() {
-    for (const id of ["mercado", "casa"]) {
-        const el = document.getElementById(`edificio-${id}`);
-        el.style.left = `${posicionesEdificios[id].dx}px`;
-        el.style.top = `${posicionesEdificios[id].dy}px`;
+    for (const id of Object.keys(POSICIONES_INICIALES)) {
+        const el = document.querySelector(`[data-mover="${id}"]`);
+        const p = posicionesEdificios[id];
+        if (!el || !p) continue;
+        if (el.classList.contains("arbol")) {
+            // Los árboles usan su posición por CSS y se desplazan con transform
+            el.style.transform = `translate(${p.dx}px, ${p.dy}px)`;
+        } else {
+            el.style.left = `${p.dx}px`;
+            el.style.top = `${p.dy}px`;
+        }
     }
 }
 
@@ -262,7 +274,8 @@ function cargarPartida() {
         inventarioSemillas = estado.inventarioSemillas || { semilla_basica: 5, semilla_rapida: 0, semilla_lenta: 0, semilla_maiz: 0 };
         inventarioCosechas = estado.inventarioCosechas || {};
         semillaSeleccionada = estado.semillaSeleccionada || "semilla_basica";
-        posicionesEdificios = estado.posicionesEdificios || posicionesEdificios;
+        // Partidas guardadas antes de los árboles no traen sus posiciones: se completan
+        posicionesEdificios = { ...JSON.parse(JSON.stringify(POSICIONES_INICIALES)), ...(estado.posicionesEdificios || {}) };
     } else {
         initParcelas();
     }

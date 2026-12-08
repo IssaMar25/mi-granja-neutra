@@ -28,15 +28,26 @@
     <div id="contenedor-principal">
         <!-- Zona Central (Granja) -->
         <div id="zona-central">
-            <div id="zona-izquierda"></div>
+            <!-- Zona izquierda: árboles (se mueven con la herramienta ✋) -->
+            <div id="zona-izquierda">
+                <button class="arbol" data-mover="arbol1" title="Árbol tier 1">
+                    <img src="assets/arboles/tier1.png" alt="Árbol tier 1" onerror="this.parentNode.classList.add('sin-imagen'); this.remove();">
+                </button>
+                <button class="arbol" data-mover="arbol2" title="Árbol tier 2">
+                    <img src="assets/arboles/tier2.png" alt="Árbol tier 2" onerror="this.parentNode.classList.add('sin-imagen'); this.remove();">
+                </button>
+                <button class="arbol" data-mover="arbol3" title="Árbol tier 3">
+                    <img src="assets/arboles/tier3.png" alt="Árbol tier 3" onerror="this.parentNode.classList.add('sin-imagen'); this.remove();">
+                </button>
+            </div>
             <div id="conjunto">
             <!-- Edificios (imágenes PNG; si falta el PNG se muestra el nombre) -->
             <div id="edificios">
-                <button id="edificio-mercado" class="edificio" title="Mercado">
+                <button id="edificio-mercado" class="edificio" data-mover="mercado" title="Mercado">
                     <img src="assets/edificios/mercado.png" alt="Mercado" onerror="this.parentNode.classList.add('sin-imagen'); this.remove();">
                     <span>Mercado</span>
                 </button>
-                <button id="edificio-casa" class="edificio" title="Casa">
+                <button id="edificio-casa" class="edificio" data-mover="casa" title="Casa">
                     <img src="assets/edificios/casa.png" alt="Casa" onerror="this.parentNode.classList.add('sin-imagen'); this.remove();">
                     <span>Casa</span>
                 </button>
@@ -72,7 +83,7 @@
                 <div class="slot" data-tipo="cesta" title="Cesta: haz clic en una planta lista para recogerla">
                     <span class="icono">🧺</span>
                 </div>
-                <div class="slot" data-tipo="mano" title="Mano: arrastra mercado y casa">
+                <div class="slot" data-tipo="mano" title="Mano: arrastra mercado, casa y árboles">
                     <span class="icono">✋</span>
                 </div>
             </div>

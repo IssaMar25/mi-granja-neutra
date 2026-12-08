@@ -1,25 +1,33 @@
-// Mover edificios (mercado y casa) con la herramienta ✋ de la hotbar.
-// Con la mano seleccionada, mantén el clic sobre un edificio y arrástralo.
-// El edificio se queda dentro de la zona izquierda: no cubre la granja ni la hotbar.
+// Mover edificios (mercado y casa) y árboles con la herramienta ✋ de la hotbar.
+// Con la mano seleccionada, mantén el clic sobre el elemento y arrástralo.
+// Los edificios no cubren la granja ni la hotbar; los árboles se quedan en la zona izquierda.
 (function () {
     let arrastre = null;
 
     // Devuelve cuánto hay que empujar el edificio para que quede dentro de los límites
     function correccion(el) {
         const zona = document.getElementById("zona-central").getBoundingClientRect();
-        const granja = document.getElementById("granja").getBoundingClientRect();
         const hotbar = document.getElementById("hotbar").getBoundingClientRect();
         const r = el.getBoundingClientRect();
+        let minX, maxX;
+        if (el.classList.contains("arbol")) {
+            const izq = document.getElementById("zona-izquierda").getBoundingClientRect();
+            minX = izq.left + 4;
+            maxX = izq.right - 4;
+        } else {
+            minX = zona.left + 8;
+            maxX = document.getElementById("granja").getBoundingClientRect().left - 16;
+        }
         let dx = 0, dy = 0;
-        if (r.left < zona.left + 8) dx = zona.left + 8 - r.left;
-        if (r.right > granja.left - 16) dx = granja.left - 16 - r.right;
+        if (r.left < minX) dx = minX - r.left;
+        if (r.right > maxX && maxX - minX >= r.width) dx = maxX - r.right;
         if (r.top < zona.top + 8) dy = zona.top + 8 - r.top;
         if (r.bottom > hotbar.top - 8) dy = hotbar.top - 8 - r.bottom;
         return { dx, dy };
     }
 
-    document.querySelectorAll(".edificio").forEach(el => {
-        const id = el.id.replace("edificio-", "");
+    document.querySelectorAll("[data-mover]").forEach(el => {
+        const id = el.dataset.mover;
 
         el.addEventListener("pointerdown", e => {
             if (semillaSeleccionada !== "mano") return;

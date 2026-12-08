@@ -312,7 +312,33 @@ body.modo-mano .edificio.arrastrando { cursor: grabbing; z-index: 5; }
 /* Visitantes (NPCs): sólo los visitantes reciben clics */
 /* Columnas laterales: la de la izquierda vacía equilibra el conjunto
    para que quede centrado; la de la derecha aloja a los visitantes */
-#zona-izquierda { flex: 1; }
+/* Zona izquierda: ocupa toda la altura; aquí viven los árboles */
+#zona-izquierda {
+    flex: 1;
+    align-self: stretch;
+    position: relative;
+    min-width: 0;
+}
+.arbol {
+    position: absolute;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: default;
+    pointer-events: auto;
+    line-height: 0;
+}
+.arbol img { display: block; width: auto; }
+.arbol:hover { filter: brightness(1.08); }
+.arbol[data-mover="arbol1"] { left: 2%; top: 3%; }
+.arbol[data-mover="arbol1"] img { height: 130px; }
+.arbol[data-mover="arbol2"] { left: 2%; top: 27%; }
+.arbol[data-mover="arbol2"] img { height: 155px; }
+.arbol[data-mover="arbol3"] { left: 2%; top: 52%; }
+.arbol[data-mover="arbol3"] img { height: 180px; }
+body.modo-mano .arbol { cursor: grab; }
+body.modo-mano .arbol.arrastrando { cursor: grabbing; z-index: 5; }
+.arbol.sin-imagen { width: 90px; height: 120px; border: 2px dashed #6a9f6a; border-radius: 50%; }
 #zona-visitantes {
     flex: 1;
     align-self: stretch; /* ocupa toda la altura de la zona */
