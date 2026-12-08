@@ -312,6 +312,7 @@ body {
 #zona-izquierda { flex: 1; }
 #zona-visitantes {
     flex: 1;
+    align-self: stretch; /* ocupa toda la altura de la zona */
     position: relative;
     min-width: 0;
 }
