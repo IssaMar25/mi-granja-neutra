@@ -5,11 +5,14 @@
     semilla_maiz: { nombre: "Maíz", coste: 100, tiempo: 45000, ganancia: 200, xp: 50, emoji: "🌽", cosecha: "🌽" }
 };
 
-const FILAS = 7;
-const COLUMNAS = 7;
-const COSTE_DESBLOQUEO_PARCELA = 500; // Coste para desbloquear una parcela
+// Definición de NPCs y sus pedidos
+const NPCS = [
+    { id: "teodoro", nombre: "Teodoro el Panadero", pedido: "🥕", cantidad: 3, recompensa: 100, dialogo: "Necesito zanahorias para mi pastel." },
+    { id: "marta", nombre: "Marta la Cocinera", pedido: "🥬", cantidad: 2, recompensa: 120, dialogo: "Una ensalada fresca sería perfecta." },
+    { id: "bruno", nombre: "Bruno el Herrero", pedido: "🌽", cantidad: 1, recompensa: 250, dialogo: "El maíz me da energía para la forja." }
+];
 
-let dinero = 500; // Empezamos con más dinero para probar
+let dinero = 500; // Empezamos con más para probar
 let nivel = 1;
 let xp = 0;
 let xpMax = 150;
@@ -28,23 +31,17 @@ const xpMaxSpan = document.getElementById("xp-max");
 const energiaSpan = document.getElementById("energia");
 const energiaMaxSpan = document.getElementById("energia-max");
 
-// Inicializar parcelas (Algunas bloqueadas)
+// Inicializar parcelas (7x7, con las primeras 9 desbloqueadas)
 function initParcelas() {
     parcelas = [];
-    let totalParcelas = FILAS * COLUMNAS;
-    for (let i = 0; i < totalParcelas; i++) {
-        // Las primeras 9 parcelas (centro) están desbloqueadas. El resto bloqueadas.
-        let bloqueada = i >= 9; 
+    for (let i = 0; i < 49; i++) {
+        let bloqueada = i >= 9;
         parcelas.push({ estado: "vacia", tiempoFin: 0, tipo: null, bloqueada: bloqueada });
     }
 }
 
 function renderGranja() {
     granjaDiv.innerHTML = "";
-    // Ajustar el grid dinámicamente
-    granjaDiv.style.gridTemplateColumns = `repeat(${COLUMNAS}, 1fr)`;
-    granjaDiv.style.gridTemplateRows = `repeat(${FILAS}, 1fr)`;
-    
     parcelas.forEach((p, index) => {
         const div = document.createElement("div");
         div.classList.add("parcela");
@@ -52,7 +49,6 @@ function renderGranja() {
         if (p.bloqueada) {
             div.classList.add("bloqueada");
             div.textContent = "🔒";
-            div.title = `Desbloquear por ${COSTE_DESBLOQUEO_PARCELA}💰`;
         } else {
             if (p.estado === "creciendo") div.classList.add("creciendo");
             if (p.estado === "lista") div.classList.add("lista");
@@ -106,23 +102,19 @@ function ganarXP(cantidad) {
 function clickParcela(index) {
     const p = parcelas[index];
     
-    // 1. Si la parcela está bloqueada
     if (p.bloqueada) {
-        if (dinero >= COSTE_DESBLOQUEO_PARCELA) {
-            if (confirm(`¿Desbloquear esta parcela por ${COSTE_DESBLOQUEO_PARCELA}💰?`)) {
-                dinero -= COSTE_DESBLOQUEO_PARCELA;
+        if (dinero >= 500) {
+            if (confirm("¿Desbloquear esta parcela por 500💰?")) {
+                dinero -= 500;
                 p.bloqueada = false;
-                renderGranja();
-                actualizarHUD();
-                guardarPartida();
+                renderGranja(); actualizarHUD(); guardarPartida();
             }
         } else {
-            alert("No tienes suficiente dinero para desbloquear esta parcela.");
+            alert("No tienes suficiente dinero.");
         }
         return;
     }
 
-    // 2. Si la parcela está vacía
     if (p.estado === "vacia") {
         if (inventarioSemillas[semillaSeleccionada] > 0 && energia >= 10) {
             inventarioSemillas[semillaSeleccionada]--;
@@ -134,18 +126,14 @@ function clickParcela(index) {
         } else {
             alert("No tienes semillas o energía suficiente.");
         }
-    } 
-    // 3. Si la parcela está lista
-    else if (p.estado === "lista") {
+    } else if (p.estado === "lista") {
         const tipoCosecha = p.tipo;
         if (!inventarioCosechas[tipoCosecha]) inventarioCosechas[tipoCosecha] = 0;
         inventarioCosechas[tipoCosecha]++;
         
         p.estado = "vacia";
         p.tipo = null;
-        renderGranja();
-        actualizarHUD();
-        guardarPartida();
+        renderGranja(); actualizarHUD(); guardarPartida();
     }
 }
 
@@ -160,39 +148,62 @@ function tick() {
     if (cambios) { renderGranja(); guardarPartida(); }
 }
 
-// --- MERCADO EN PANEL DERECHO ---
-function abrirMercado() {
-    const contenido = document.getElementById("contenido-panel");
-    const titulo = document.getElementById("titulo-panel");
+// --- SISTEMA DE PANELES (MERCADO Y MISIONES) ---
+function abrirPanel(titulo, contenidoHTML) {
+    const panel = document.getElementById("panel-derecho");
+    const tituloEl = document.getElementById("titulo-panel");
+    const contenidoEl = document.getElementById("contenido-panel");
     const btnCerrar = document.getElementById("btnCerrarPanel");
     
-    titulo.textContent = "Mercado";
-    contenido.innerHTML = "";
+    tituloEl.textContent = titulo;
+    contenidoEl.innerHTML = contenidoHTML;
     btnCerrar.classList.remove("oculto");
     
+    // Asegurarse de que el panel sea visible
+    panel.style.display = "flex";
+}
+
+function abrirMercado() {
+    let html = "";
     if (Object.keys(inventarioCosechas).length === 0) {
-        contenido.innerHTML = "<p>No tienes nada que vender.</p>";
+        html = "<p>No tienes nada que vender.</p>";
     } else {
         Object.keys(inventarioCosechas).forEach(tipo => {
             const cantidad = inventarioCosechas[tipo];
             const semilla = SEMILLAS[tipo];
             const precio = Math.round(semilla.ganancia * (0.8 + Math.random() * 0.4));
-            
-            const itemDiv = document.createElement("div");
-            itemDiv.style.margin = "10px 0";
-            itemDiv.style.borderBottom = "1px solid #444";
-            itemDiv.style.paddingBottom = "10px";
-            itemDiv.innerHTML = `
-                <div>${semilla.cosecha} x${cantidad}</div>
-                <div>Precio: ${precio}💰</div>
-                <button onclick="vender('${tipo}', ${precio})" style="margin-top:5px; width:100%;">Vender</button>
+            html += `
+                <div style="margin: 10px 0; border-bottom: 1px solid #444; padding-bottom: 10px;">
+                    <div>${semilla.cosecha} x${cantidad}</div>
+                    <div>Precio: ${precio}💰</div>
+                    <button onclick="vender('${tipo}', ${precio})" style="margin-top:5px; width:100%;">Vender</button>
+                </div>
             `;
-            contenido.appendChild(itemDiv);
         });
     }
+    abrirPanel("Mercado", html);
 }
 
-function cerrarMercado() {
+function abrirMisiones() {
+    let html = "<p>Pedidos de los NPCs:</p>";
+    NPCS.forEach(npc => {
+        const tieneCantidad = inventarioCosechas[npc.pedido] >= npc.cantidad;
+        html += `
+            <div style="margin: 15px 0; border: 1px solid #555; padding: 10px; border-radius: 5px;">
+                <div style="font-weight: bold; color: #ffeb3b;">${npc.nombre}</div>
+                <div style="font-size: 14px; margin: 5px 0;">"${npc.dialogo}"</div>
+                <div>Pide: ${npc.cantidad}x ${npc.pedido} (Tienes: ${inventarioCosechas[npc.pedido] || 0})</div>
+                <div>Recompensa: ${npc.recompensa}💰</div>
+                <button onclick="entregar('${npc.id}')" style="margin-top:5px; width:100%;" ${tieneCantidad ? '' : 'disabled'}>
+                    ${tieneCantidad ? 'Entregar' : 'Faltan cosechas'}
+                </button>
+            </div>
+        `;
+    });
+    abrirPanel("Misiones", html);
+}
+
+function cerrarPanel() {
     document.getElementById("contenido-panel").innerHTML = "<p>Bienvenido. Selecciona una opción.</p>";
     document.getElementById("titulo-panel").textContent = "Panel";
     document.getElementById("btnCerrarPanel").classList.add("oculto");
@@ -203,10 +214,23 @@ function vender(tipo, precio) {
         inventarioCosechas[tipo]--;
         dinero += precio;
         if (inventarioCosechas[tipo] === 0) delete inventarioCosechas[tipo];
+        actualizarHUD(); guardarPartida(); abrirMercado();
+    }
+}
+
+function entregar(npcId) {
+    const npc = NPCS.find(n => n.id === npcId);
+    if (!npc) return;
+    
+    if (inventarioCosechas[npc.pedido] >= npc.cantidad) {
+        inventarioCosechas[npc.pedido] -= npc.cantidad;
+        if (inventarioCosechas[npc.pedido] === 0) delete inventarioCosechas[npc.pedido];
         
-        actualizarHUD();
-        guardarPartida();
-        abrirMercado(); // Refrescar
+        dinero += npc.recompensa;
+        ganarXP(50); // XP extra por completar misión
+        alert(`¡Pedido completado! Has ganado ${npc.recompensa}💰 y 50 XP.`);
+        
+        actualizarHUD(); guardarPartida(); abrirMisiones();
     }
 }
 // -----------------
@@ -227,8 +251,7 @@ function cargarPartida() {
         energia = estado.energia || 100;
         energiaMax = estado.energiaMax || 100;
         parcelas = estado.parcelas || [];
-        // Si la partida guardada no tiene 49 parcelas (porque cambiamos el tamaño), reiniciamos
-        if (parcelas.length !== FILAS * COLUMNAS) initParcelas();
+        if (parcelas.length !== 49) initParcelas(); // Si cambió el tamaño del grid
         
         inventarioSemillas = estado.inventarioSemillas || { semilla_basica: 5, semilla_rapida: 0, semilla_lenta: 0, semilla_maiz: 0 };
         inventarioCosechas = estado.inventarioCosechas || {};
@@ -249,41 +272,24 @@ document.querySelectorAll(".slot").forEach(slot => {
     });
 });
 
-document.getElementById("btnComprarBasica").addEventListener("click", () => {
-    if (dinero >= SEMILLAS.semilla_basica.coste) {
-        dinero -= SEMILLAS.semilla_basica.coste;
-        inventarioSemillas.semilla_basica++;
-        actualizarHUD(); renderHotbar(); guardarPartida();
-    }
-});
-
-document.getElementById("btnComprarRapida").addEventListener("click", () => {
-    if (dinero >= SEMILLAS.semilla_rapida.coste) {
-        dinero -= SEMILLAS.semilla_rapida.coste;
-        inventarioSemillas.semilla_rapida++;
-        actualizarHUD(); renderHotbar(); guardarPartida();
-    }
-});
-
-document.getElementById("btnComprarLenta").addEventListener("click", () => {
-    if (dinero >= SEMILLAS.semilla_lenta.coste) {
-        dinero -= SEMILLAS.semilla_lenta.coste;
-        inventarioSemillas.semilla_lenta++;
-        actualizarHUD(); renderHotbar(); guardarPartida();
-    }
-});
-
-document.getElementById("btnComprarMaiz").addEventListener("click", () => {
-    if (dinero >= SEMILLAS.semilla_maiz.coste) {
-        dinero -= SEMILLAS.semilla_maiz.coste;
-        inventarioSemillas.semilla_maiz++;
-        actualizarHUD(); renderHotbar(); guardarPartida();
-    }
-});
-
+document.getElementById("menu-mercado").addEventListener("click", abrirMercado);
+document.getElementById("menu-misiones").addEventListener("click", abrirMisiones);
+document.getElementById("btnCerrarPanel").addEventListener("click", cerrarPanel);
 document.getElementById("btnMercado").addEventListener("click", abrirMercado);
-document.getElementById("btnCerrarPanel").addEventListener("click", cerrarMercado);
 document.getElementById("btnGuardar").addEventListener("click", guardarPartida);
+
+document.getElementById("btnComprarBasica").addEventListener("click", () => {
+    if (dinero >= SEMILLAS.semilla_basica.coste) { dinero -= SEMILLAS.semilla_basica.coste; inventarioSemillas.semilla_basica++; actualizarHUD(); renderHotbar(); guardarPartida(); }
+});
+document.getElementById("btnComprarRapida").addEventListener("click", () => {
+    if (dinero >= SEMILLAS.semilla_rapida.coste) { dinero -= SEMILLAS.semilla_rapida.coste; inventarioSemillas.semilla_rapida++; actualizarHUD(); renderHotbar(); guardarPartida(); }
+});
+document.getElementById("btnComprarLenta").addEventListener("click", () => {
+    if (dinero >= SEMILLAS.semilla_lenta.coste) { dinero -= SEMILLAS.semilla_lenta.coste; inventarioSemillas.semilla_lenta++; actualizarHUD(); renderHotbar(); guardarPartida(); }
+});
+document.getElementById("btnComprarMaiz").addEventListener("click", () => {
+    if (dinero >= SEMILLAS.semilla_maiz.coste) { dinero -= SEMILLAS.semilla_maiz.coste; inventarioSemillas.semilla_maiz++; actualizarHUD(); renderHotbar(); guardarPartida(); }
+});
 
 cargarPartida();
 setInterval(tick, 1000);

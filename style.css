@@ -222,3 +222,6 @@ button:hover { background-color: #45a049; }
 button:disabled { background-color: #777; cursor: not-allowed; }
 
 .oculto { display: none !important; }
+.icono-menu {
+    cursor: pointer;
+}

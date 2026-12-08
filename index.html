@@ -12,7 +12,7 @@
         <div class="hud-izq">
             <div class="stat"><span class="icon">💰</span><span id="dinero">50</span></div>
             <div class="stat"><span class="icon">⚡</span><span id="energia">100</span> / <span id="energia-max">100</span></div>
-            <div class="stat"><span class="icon">🧪</span> 12/12</div> <!-- Placeholder -->
+            <div class="stat"><span class="icon">🧪</span> 12/12</div>
         </div>
         <div class="hud-centro">
             <div class="stat"><span class="icon">⭐</span> Nivel <span id="nivel">1</span></div>
@@ -28,16 +28,17 @@
     <div id="contenedor-principal">
         <!-- Panel Izquierdo -->
         <div id="panel-izquierdo">
-            <div class="icono-menu">🏠</div>
-            <div class="icono-menu">🛒</div>
-            <div class="icono-menu">📜</div>
-            <div class="icono-menu">⚙️</div>
+            <div class="icono-menu" id="menu-inicio">🏠</div>
+            <div class="icono-menu" id="menu-mercado">🛒</div>
+            <div class="icono-menu" id="menu-misiones">📜</div>
+            <div class="icono-menu" id="menu-ajustes">⚙️</div>
         </div>
 
         <!-- Zona Central (Granja) -->
         <div id="zona-central">
             <div id="granja"></div>
-            <!-- Hotbar flotante abajo -->
+            
+            <!-- Hotbar -->
             <div id="hotbar">
                 <div class="slot selected" data-tipo="semilla_basica">
                     <span class="icono">🌱</span>
@@ -58,18 +59,17 @@
             </div>
         </div>
 
-        <!-- Panel Derecho (Mercado/Inventario) -->
+        <!-- Panel Derecho (Dinámico) -->
         <div id="panel-derecho">
             <h3 id="titulo-panel">Mercado</h3>
             <div id="contenido-panel">
-                <!-- Aquí se cargará el mercado o el inventario -->
                 <p>Bienvenido. Selecciona una opción.</p>
             </div>
             <button id="btnCerrarPanel" class="oculto">Cerrar</button>
         </div>
     </div>
 
-    <!-- Controles de Compra (flotantes abajo) -->
+    <!-- Controles de Compra -->
     <div id="controles-compra">
         <button id="btnComprarBasica">Comprar Básica (10💰)</button>
         <button id="btnComprarRapida">Comprar Rápida (20💰)</button>
