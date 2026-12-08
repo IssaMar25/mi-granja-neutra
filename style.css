@@ -586,6 +586,8 @@ body.modo-mano .edificio.arrastrando { cursor: grabbing; z-index: 5; }
     line-height: 0;
 }
 .arbol img { display: block; width: auto; }
+/* Árboles desbloqueados: color y brillo vivos (el arte está oscuro); la imagen no se desenfoca */
+.arbol:not(.bloqueado) img { filter: saturate(1.6) brightness(1.3) contrast(1.1); }
 .arbol:hover, .arbol:focus, .arbol:active { background: none; outline: none; filter: brightness(1.08); }
 .arbol[hidden] { display: none; }
 /* Árbol bloqueado: apagado y con candado (sigue siendo movible) */
