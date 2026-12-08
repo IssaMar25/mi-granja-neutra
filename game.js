@@ -575,11 +575,11 @@ window.addEventListener("resize", aplicarPosicionesEdificios);
 const GOLPES_PARA_TALAR = 3;
 const MADERA_POR_TIER = { 1: 10, 2: 5, 3: 8 };
 const TIEMPO_CRECER_ARBOL = 60000;
-// Tocón: mitad inferior del dibujo (assets/arboles/tocon-tierN.png), desde la mitad exacta
-// de la altura visible del árbol hasta la base. Filas en píxeles de la imagen 1024x1024.
+// Tocón: sólo el tronco y las raíces (assets/arboles/tocon-tierN.png). Empieza justo debajo
+// de la copa (fila 610 de la imagen 1024x1024) y llega hasta la base (fila 907).
 const ARTE_PX = 1024;
-const BASE_ARTE_PX = 908;
-const TOCON_INICIO_PX = { 1: 538, 2: 543, 3: 540 };
+const BASE_ARTE_PX = 907;
+const TOCON_INICIO_PX = { 1: 610, 2: 610, 3: 610 };
 let madera = 0;
 // Estado de cada árbol: talado, golpes dados y hora (ms) en que vuelve a crecer
 let estadoArboles = {};
