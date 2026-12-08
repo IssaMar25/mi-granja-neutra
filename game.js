@@ -276,7 +276,7 @@ function renderArboles() {
         // Fila superior, juntos: cada árbol tiene su hueco fijo (se puede mover al desbloquearlo)
         // Sitio fijo de cada árbol: troncos sobre la tierra del fondo y copas sin tocarse.
         // Izquierda y arriba de cada árbol (px dentro de la zona central).
-        const POS = [{ x: 118, y: 42 }, { x: 262, y: 24 }, { x: 416, y: 7 }];
+        const POS = [{ x: 163, y: 2 }, { x: 307, y: -16 }, { x: 461, y: -33 }];
         const hueco = POS[i];
         if (el.classList.contains("bloqueado") && !bloqueado) posicionesEdificios[a.id] = { dx: hueco.x, dy: hueco.y };
         if (!bloqueado && posicionesEdificios[a.id].dx === null) posicionesEdificios[a.id] = { dx: hueco.x, dy: hueco.y };

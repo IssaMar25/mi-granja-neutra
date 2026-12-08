@@ -86,7 +86,7 @@ body {
     align-items: center;
     position: relative;
     padding: 20px;
-    overflow: hidden; /* Evita que los hijos se salgan */
+    overflow: visible; /* los árboles pueden asomar por arriba; la copa no se corta */
 }
 
 /* Granja - Ajustada para que no se salga */
