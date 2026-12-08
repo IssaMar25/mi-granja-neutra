@@ -1,8 +1,41 @@
- const SEMILLAS = {
-    semilla_basica: { nombre: "Básica", coste: 10, tiempo: 10000, ganancia: 25, xp: 10, arte: "zanahoria" },
-    semilla_rapida: { nombre: "Rápida", coste: 20, tiempo: 5000, ganancia: 40, xp: 15, arte: "lechuga" },
-    semilla_lenta: { nombre: "Lenta", coste: 50, tiempo: 30000, ganancia: 100, xp: 30, arte: "manzano" },
-    semilla_maiz: { nombre: "Maíz", coste: 100, tiempo: 45000, ganancia: 200, xp: 50, arte: "maiz" }
+ // Semillas que se compran y venden en el mercado (el duende).
+// coste: precio de compra; tiempo: ms para crecer; ganancia: precio de venta de la cosecha;
+// xp: experiencia al cosechar; arte: nombre base de las imágenes (assets/semillas/celdas).
+const SEMILLAS = {
+    // Normales
+    semilla_basica:   { nombre: "Zanahoria", cosecha: "Zanahorias", coste: 10,  tiempo: 10000, ganancia: 25,  xp: 10, arte: "zanahoria" },
+    semilla_rapida:   { nombre: "Lechuga",   cosecha: "Lechugas",   coste: 20,  tiempo: 5000,  ganancia: 40,  xp: 15, arte: "lechuga" },
+    semilla_cebolla:  { nombre: "Cebolla",   cosecha: "Cebollas",   coste: 15,  tiempo: 9000,  ganancia: 30,  xp: 12, arte: "cebolla" },
+    semilla_tomate:   { nombre: "Tomate",    cosecha: "Tomates",    coste: 25,  tiempo: 12000, ganancia: 50,  xp: 18, arte: "tomate" },
+    semilla_patata:   { nombre: "Patata",    cosecha: "Patatas",    coste: 25,  tiempo: 15000, ganancia: 55,  xp: 18, arte: "patata" },
+    semilla_guisante: { nombre: "Guisante",  cosecha: "Guisantes",  coste: 30,  tiempo: 10000, ganancia: 60,  xp: 20, arte: "guisante" },
+    semilla_pimiento: { nombre: "Pimiento",  cosecha: "Pimientos",  coste: 30,  tiempo: 14000, ganancia: 60,  xp: 20, arte: "pimiento" },
+    semilla_trigo:    { nombre: "Trigo",     cosecha: "Trigo",      coste: 30,  tiempo: 16000, ganancia: 60,  xp: 20, arte: "trigo" },
+    semilla_fresa:    { nombre: "Fresa",     cosecha: "Fresas",     coste: 35,  tiempo: 12000, ganancia: 70,  xp: 22, arte: "fresa" },
+    semilla_arandano: { nombre: "Arándano",  cosecha: "Arándanos",  coste: 40,  tiempo: 15000, ganancia: 80,  xp: 24, arte: "arandano" },
+    semilla_lenta:    { nombre: "Manzano",   cosecha: "Manzanas",   coste: 50,  tiempo: 30000, ganancia: 100, xp: 30, arte: "manzano" },
+    semilla_uva:      { nombre: "Uva",       cosecha: "Uvas",       coste: 60,  tiempo: 35000, ganancia: 130, xp: 35, arte: "uva" },
+    semilla_calabaza: { nombre: "Calabaza",  cosecha: "Calabazas",  coste: 70,  tiempo: 38000, ganancia: 150, xp: 38, arte: "calabaza" },
+    semilla_sandia:   { nombre: "Sandía",    cosecha: "Sandías",    coste: 80,  tiempo: 40000, ganancia: 170, xp: 40, arte: "sandia" },
+    semilla_melon:    { nombre: "Melón",     cosecha: "Melones",    coste: 80,  tiempo: 40000, ganancia: 170, xp: 40, arte: "melon" },
+    semilla_maiz:     { nombre: "Maíz",      cosecha: "Maíz",       coste: 100, tiempo: 45000, ganancia: 200, xp: 50, arte: "maiz" },
+    // Mágicas
+    semilla_musgo_luminoso:   { nombre: "Musgo luminoso",    cosecha: "Musgos luminosos",    coste: 130, tiempo: 34000, ganancia: 280, xp: 52, arte: "musgo_luminoso", magica: true },
+    semilla_baya_dorada:      { nombre: "Baya dorada",       cosecha: "Bayas doradas",       coste: 140, tiempo: 36000, ganancia: 300, xp: 55, arte: "baya_dorada", magica: true },
+    semilla_baya_luz:         { nombre: "Baya de luz",       cosecha: "Bayas de luz",        coste: 150, tiempo: 38000, ganancia: 320, xp: 58, arte: "baya_luz", magica: true },
+    semilla_baya_fuego:       { nombre: "Baya de fuego",     cosecha: "Bayas de fuego",      coste: 150, tiempo: 38000, ganancia: 310, xp: 58, arte: "baya_fuego", magica: true },
+    semilla_seta_azul:        { nombre: "Seta azul",         cosecha: "Setas azules",        coste: 150, tiempo: 40000, ganancia: 320, xp: 60, arte: "seta_azul", magica: true },
+    semilla_granada_morada:   { nombre: "Granada morada",    cosecha: "Granadas moradas",    coste: 160, tiempo: 42000, ganancia: 340, xp: 62, arte: "granada_morada", magica: true },
+    semilla_coral_bosque:     { nombre: "Coral de bosque",   cosecha: "Corales de bosque",   coste: 170, tiempo: 44000, ganancia: 360, xp: 66, arte: "coral_bosque", magica: true },
+    semilla_flor_sol:         { nombre: "Flor de sol",       cosecha: "Flores de sol",       coste: 180, tiempo: 42000, ganancia: 370, xp: 68, arte: "flor_sol", magica: true },
+    semilla_trebol_morado:    { nombre: "Trébol morado",     cosecha: "Tréboles morados",    coste: 180, tiempo: 45000, ganancia: 380, xp: 70, arte: "trebol_morado", magica: true },
+    semilla_lirio_hadas:      { nombre: "Lirio de hadas",    cosecha: "Lirios de hadas",     coste: 190, tiempo: 48000, ganancia: 400, xp: 72, arte: "lirio_hadas", magica: true },
+    semilla_helecho_hadas:    { nombre: "Helecho de hadas",  cosecha: "Helechos de hadas",   coste: 200, tiempo: 50000, ganancia: 430, xp: 75, arte: "helecho_hadas", magica: true },
+    semilla_cardo_fuego:      { nombre: "Cardo de fuego",    cosecha: "Cardos de fuego",     coste: 210, tiempo: 52000, ganancia: 440, xp: 78, arte: "cardo_fuego", magica: true },
+    semilla_raiz_retorcida:   { nombre: "Raíz retorcida",    cosecha: "Raíces retorcidas",   coste: 220, tiempo: 55000, ganancia: 460, xp: 80, arte: "raiz_retorcida", magica: true },
+    semilla_mandragora_dorada:{ nombre: "Mandrágora dorada", cosecha: "Mandrágoras doradas", coste: 240, tiempo: 58000, ganancia: 500, xp: 85, arte: "mandragora_dorada", magica: true },
+    semilla_cristal_runa:     { nombre: "Cristal rúnico",    cosecha: "Cristales rúnicos",   coste: 250, tiempo: 60000, ganancia: 520, xp: 90, arte: "cristal_runa", magica: true },
+    semilla_tuberculo_oro:    { nombre: "Tubérculo de oro",  cosecha: "Tubérculos de oro",   coste: 260, tiempo: 62000, ganancia: 540, xp: 95, arte: "tuberculo_oro", magica: true }
 };
 
 // Imágenes de cada semilla en sus 3 fases (brote, crecimiento, madura).
@@ -34,13 +67,13 @@ const HERRAMIENTAS = {
     cesta: { nombre: "Cesta", icono: "🧺", titulo: "Cesta: haz clic en una planta lista para recogerla" },
     mano: { nombre: "Mano", icono: "✋", titulo: "Mano: arrastra mercado, casa y árboles" }
 };
-const NOMBRE_COSECHA = { semilla_basica: "Zanahorias", semilla_rapida: "Lechugas", semilla_lenta: "Manzanas", semilla_maiz: "Maíz" };
 function defaultHotbar() {
     return ["semilla_basica", "regadera", "cesta", "mano", null, null, null];
 }
 let hotbar = defaultHotbar();
 let cofreSeleccionado = null;
 let cofreAbierto = false;
+let mercadoAbierto = false;
 // ESCENA. Todo lo que va sobre el fondo se coloca en coordenadas de la imagen de fondo
 // (assets/fondo-bosque.jpg, 1376x768). El fondo se muestra "cover", así que cada punto
 // de la imagen se convierte a píxeles de la ventana con escena(). Resultado: cada objeto
@@ -213,7 +246,7 @@ function htmlCofre() {
         .map(id => fila(id, `<span class="item-emoji">${HERRAMIENTAS[id].icono}</span>`, HERRAMIENTAS[id].nombre, ""))
         .join("");
     const cosechas = Object.keys(inventarioCosechas)
-        .map(id => `<div class="item-cosecha">${imgSemilla(id, 3, "item-img")}<span class="item-nombre">${NOMBRE_COSECHA[id] || id}</span><small>x${inventarioCosechas[id]}</small></div>`)
+        .map(id => `<div class="item-cosecha">${imgSemilla(id, 3, "item-img")}<span class="item-nombre">${SEMILLAS[id].cosecha}</span><small>x${inventarioCosechas[id]}</small></div>`)
         .join("");
 
     const sel = cofreSeleccionado;
@@ -225,7 +258,7 @@ function htmlCofre() {
 
     return `
         <p class="ayuda-cofre">${ayuda}</p>
-        <div class="grupo-cofre"><h4>Semillas</h4>${semillas || "<small>No tienes semillas. Compra en la tienda de abajo.</small>"}</div>
+        <div class="grupo-cofre"><h4>Semillas</h4>${semillas || "<small>No tienes semillas. Compra en el mercado (el duende).</small>"}</div>
         <div class="grupo-cofre"><h4>Herramientas</h4>${herramientas}</div>
         <div class="grupo-cofre"><h4>Cosechas</h4>${cosechas || "<small>Aún no tienes cosechas.</small>"}</div>
         <div class="acciones-cofre">
@@ -242,11 +275,8 @@ function actualizarHUD() {
     energiaSpan.textContent = energia;
     energiaMaxSpan.textContent = energiaMax;
     
-    document.getElementById("btnComprarBasica").disabled = dinero < SEMILLAS.semilla_basica.coste;
-    document.getElementById("btnComprarRapida").disabled = dinero < SEMILLAS.semilla_rapida.coste;
-    document.getElementById("btnComprarLenta").disabled = dinero < SEMILLAS.semilla_lenta.coste;
-    document.getElementById("btnComprarMaiz").disabled = dinero < SEMILLAS.semilla_maiz.coste;
     renderCofre();
+    renderMercadoPanel();
 }
 
 function ganarXP(cantidad) {
@@ -342,9 +372,12 @@ function abrirPanel(titulo, contenidoHTML, esMercado = false) {
     panel.classList.toggle("panel-cofre", cofreAbierto);
     contenidoEl.innerHTML = contenidoHTML;
     // El mercado usa los cuadros del PNG; las misiones usan el texto
-    contenidoEl.classList.toggle("oculto", esMercado);
-    document.getElementById("mercado-slots").classList.toggle("oculto", !esMercado);
-    document.getElementById("pedidos-slots").classList.toggle("oculto", !esMercado);
+    // El mercado y el cofre muestran su contenido en lista; las casillas de imagen ya no se usan
+    contenidoEl.classList.remove("oculto");
+    document.getElementById("mercado-slots").classList.add("oculto");
+    document.getElementById("pedidos-slots").classList.add("oculto");
+    mercadoAbierto = titulo === "Mercado";
+    panel.classList.toggle("panel-mercado", mercadoAbierto);
     btnCerrar.classList.remove("oculto");
 
     // Mostrar la ventana centrada
@@ -356,29 +389,69 @@ function precioVenta(tipo) {
     return SEMILLAS[tipo].ganancia;
 }
 
-function renderMercado() {
-    const cont = document.getElementById("mercado-slots");
-    const tipos = Object.keys(inventarioCosechas);
-    cont.innerHTML = "";
-    for (let i = 0; i < MERCADO_SLOTS; i++) {
-        const btn = document.createElement("button");
-        btn.className = "slot-mercado";
-        const tipo = tipos[i];
-        if (tipo) {
-            const precio = precioVenta(tipo);
-            btn.innerHTML = `<span>${imgSemilla(tipo, 3, "icono-cosecha")}</span><small>x${inventarioCosechas[tipo]}</small>`;
-            btn.title = `Vender 1 por ${precio}💰`;
-            btn.addEventListener("click", () => vender(tipo, precio));
-        } else {
-            btn.disabled = true;
-        }
-        cont.appendChild(btn);
-    }
-}
+// --- MERCADO (el duende): compra semillas; vende cosechas y semillas ---
+// Precio fijo por cosecha
+function precioVenta(tipo) { return SEMILLAS[tipo].ganancia; }
+// Vender una semilla devuelve la mitad de lo que costó
+function precioSemilla(tipo) { return Math.floor(SEMILLAS[tipo].coste / 2); }
 
 function abrirMercado() {
-    abrirPanel("Mercado", "", true);
-    renderMercado();
+    abrirPanel("Mercado", htmlMercado());
+}
+
+function renderMercadoPanel() {
+    if (!mercadoAbierto) return;
+    document.getElementById("contenido-panel").innerHTML = htmlMercado();
+}
+
+function htmlMercado() {
+    const filaCompra = (id) => {
+        const s = SEMILLAS[id];
+        const puede = dinero >= s.coste;
+        return `<div class="fila-mercado">${imgSemilla(id, 1, "item-img")}<span class="item-nombre">${s.nombre}</span><button data-accion="comprar" data-id="${id}" ${puede ? "" : "disabled"}>${s.coste}💰</button></div>`;
+    };
+    const ids = Object.keys(SEMILLAS);
+    const normales = ids.filter(id => !SEMILLAS[id].magica).map(filaCompra).join("");
+    const magicas = ids.filter(id => SEMILLAS[id].magica).map(filaCompra).join("");
+
+    let vender = "";
+    Object.keys(inventarioCosechas).forEach(id => {
+        vender += `<div class="fila-mercado">${imgSemilla(id, 3, "item-img")}<span class="item-nombre">${SEMILLAS[id].cosecha}</span><small>x${inventarioCosechas[id]}</small><button data-accion="vender-cosecha" data-id="${id}">+${precioVenta(id)}💰</button></div>`;
+    });
+    ids.forEach(id => {
+        const n = inventarioSemillas[id] || 0;
+        if (n > 0) vender += `<div class="fila-mercado">${imgSemilla(id, 1, "item-img")}<span class="item-nombre">Semilla ${SEMILLAS[id].nombre}</span><small>x${n}</small><button data-accion="vender-semilla" data-id="${id}">+${precioSemilla(id)}💰</button></div>`;
+    });
+
+    return `
+        <p class="ayuda-mercado">Tienes ${dinero}💰. Lo que compres va al cofre; equípalo desde allí.</p>
+        <div class="grupo-mercado"><h4>Semillas normales</h4>${normales}</div>
+        <div class="grupo-mercado"><h4>Semillas mágicas</h4>${magicas}</div>
+        <div class="grupo-mercado"><h4>Vender</h4>${vender || "<small>No tienes nada para vender.</small>"}</div>`;
+}
+
+function comprarSemilla(id) {
+    const s = SEMILLAS[id];
+    if (!s || dinero < s.coste) return;
+    dinero -= s.coste;
+    inventarioSemillas[id] = (inventarioSemillas[id] || 0) + 1;
+    actualizarHUD(); renderHotbar(); guardarPartida();
+}
+
+function venderCosecha(id) {
+    if (!(inventarioCosechas[id] > 0)) return;
+    inventarioCosechas[id]--;
+    if (inventarioCosechas[id] === 0) delete inventarioCosechas[id];
+    dinero += precioVenta(id);
+    actualizarHUD(); guardarPartida();
+}
+
+function venderSemilla(id) {
+    if (!(inventarioSemillas[id] > 0)) return;
+    inventarioSemillas[id]--;
+    dinero += precioSemilla(id);
+    if (inventarioSemillas[id] === 0) quitarDeBarra(id);
+    renderHotbar(); actualizarHUD(); guardarPartida();
 }
 
 function cerrarPanel() {
@@ -389,16 +462,8 @@ function cerrarPanel() {
     document.getElementById("contenido-panel").innerHTML = "<p>Bienvenido. Selecciona una opción.</p>";
     document.getElementById("titulo-panel").textContent = "Panel";
     cofreAbierto = false;
+    mercadoAbierto = false;
     document.getElementById("btnCerrarPanel").classList.add("oculto");
-}
-
-function vender(tipo, precio) {
-    if (inventarioCosechas[tipo] > 0) {
-        inventarioCosechas[tipo]--;
-        dinero += precio;
-        if (inventarioCosechas[tipo] === 0) delete inventarioCosechas[tipo];
-        actualizarHUD(); guardarPartida(); abrirMercado();
-    }
 }
 
 function guardarPartida() {
@@ -525,28 +590,25 @@ document.getElementById("edificio-casa").addEventListener("click", () => {
 document.getElementById("btnGuardar").addEventListener("click", guardarPartida);
 document.getElementById("cofre").addEventListener("click", abrirCofre);
 
-// Botones Equipar / Desequipar y selección de objetos dentro del cofre
+// Clics dentro de los paneles: compra y venta del mercado, equipar y desequipar del cofre
 document.getElementById("contenido-panel").addEventListener("click", (e) => {
-    const item = e.target.closest(".item-cofre");
-    if (item) { cofreSeleccionado = item.dataset.id; renderCofre(); return; }
     const accion = e.target.closest("[data-accion]");
-    if (!accion || !cofreSeleccionado || !cofreAbierto) return;
-    if (accion.dataset.accion === "equipar") equipar(cofreSeleccionado);
-    else desequipar(cofreSeleccionado);
+    if (accion) {
+        const id = accion.dataset.id;
+        switch (accion.dataset.accion) {
+            case "comprar": comprarSemilla(id); break;
+            case "vender-cosecha": venderCosecha(id); break;
+            case "vender-semilla": venderSemilla(id); break;
+            case "equipar": if (cofreAbierto && cofreSeleccionado) equipar(cofreSeleccionado); break;
+            case "desequipar": if (cofreAbierto && cofreSeleccionado) desequipar(cofreSeleccionado); break;
+        }
+        return;
+    }
+    const item = e.target.closest(".item-cofre");
+    if (item && cofreAbierto) { cofreSeleccionado = item.dataset.id; renderCofre(); }
 });
 
-document.getElementById("btnComprarBasica").addEventListener("click", () => {
-    if (dinero >= SEMILLAS.semilla_basica.coste) { dinero -= SEMILLAS.semilla_basica.coste; inventarioSemillas.semilla_basica++; actualizarHUD(); renderHotbar(); guardarPartida(); }
-});
-document.getElementById("btnComprarRapida").addEventListener("click", () => {
-    if (dinero >= SEMILLAS.semilla_rapida.coste) { dinero -= SEMILLAS.semilla_rapida.coste; inventarioSemillas.semilla_rapida++; actualizarHUD(); renderHotbar(); guardarPartida(); }
-});
-document.getElementById("btnComprarLenta").addEventListener("click", () => {
-    if (dinero >= SEMILLAS.semilla_lenta.coste) { dinero -= SEMILLAS.semilla_lenta.coste; inventarioSemillas.semilla_lenta++; actualizarHUD(); renderHotbar(); guardarPartida(); }
-});
-document.getElementById("btnComprarMaiz").addEventListener("click", () => {
-    if (dinero >= SEMILLAS.semilla_maiz.coste) { dinero -= SEMILLAS.semilla_maiz.coste; inventarioSemillas.semilla_maiz++; actualizarHUD(); renderHotbar(); guardarPartida(); }
-});
+// Las semillas ya no se compran abajo: se compran en el mercado (el duende)
 
 cargarPartida();
 setInterval(tick, 1000);

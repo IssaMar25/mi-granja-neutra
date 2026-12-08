@@ -219,6 +219,26 @@ body {
 }
 #panel-derecho.panel-cofre #btnCerrarPanel { top: auto; bottom: 3%; left: 35%; }
 
+/* Mercado (el duende): conserva el marco de image_9.png y pone la lista sobre un fondo oscuro */
+#panel-derecho.panel-mercado #contenido-panel {
+    top: 16%;
+    left: 10%;
+    width: 80%;
+    height: 66%;
+    padding: 8px;
+    background: rgba(22, 15, 9, 0.92);
+    border-radius: 8px;
+    color: #f3e6c8;
+}
+#panel-derecho.panel-mercado #btnCerrarPanel { top: auto; bottom: 6%; left: 35%; }
+.ayuda-mercado { font-size: 13px; margin: 4px 0 8px; }
+.grupo-mercado { margin-bottom: 10px; }
+.grupo-mercado h4 { margin: 4px 0; }
+.fila-mercado { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
+.fila-mercado .item-nombre { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fila-mercado small { white-space: nowrap; }
+.fila-mercado button { white-space: nowrap; padding: 3px 8px; }
+
 /* Contenido del cofre (dentro del panel derecho) */
 .ayuda-cofre { font-size: 13px; margin: 4px 0 8px; color: #f3e6c8; }
 .item-cofre .item-nombre,
