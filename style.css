@@ -80,8 +80,8 @@ body {
 #zona-central {
     flex: 1;
     background: transparent;
+    /* Conjunto (edificios + granja) centrado en la zona */
     display: flex;
-    flex-direction: column;
     justify-content: center;
     align-items: center;
     position: relative;
@@ -91,8 +91,7 @@ body {
 
 /* Granja - Ajustada para que no se salga */
 #granja {
-    margin-left: auto;   /* parcelas a la derecha, dejando espacio a la izquierda para árboles */
-    margin-right: 4%;
+    flex-shrink: 0;
     display: grid;
     grid-template-columns: repeat(7, 11.1%);
     grid-template-rows: repeat(7, 11.4%);
@@ -146,7 +145,8 @@ body {
 #hotbar {
     position: absolute;
     bottom: 10px;
-    right: 4%;
+    left: 50%;
+    transform: translateX(-50%);
     display: flex;
     gap: 10px;
     background: rgba(20, 20, 20, 0.9);
@@ -261,16 +261,23 @@ body {
 }
 
 /* Edificios con imagen PNG (mercado y casa) */
+/* Edificios y granja en una fila, alineados por la base */
+#conjunto {
+    display: flex;
+    align-items: flex-end;
+    gap: 3%;
+    margin-bottom: 110px; /* deja sitio para la hotbar, que va centrada abajo */
+}
+
 #edificios {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-end;
+    gap: 3%;
     pointer-events: none;
 }
 
 .edificio {
-    position: absolute;
-    transform: translate(-50%, -100%);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -291,15 +298,13 @@ body {
 }
 .edificio img { height: 150px; width: auto; image-rendering: pixelated; }
 .edificio.sin-imagen {
-    width: 120px;
-    height: 110px;
+    width: 130px;
+    height: 130px;
     border: 2px dashed #ad8b62;
     border-radius: 8px;
     background: rgba(20, 16, 14, 0.5);
 }
 
-#edificio-mercado { left: 12%; top: 62%; }
-#edificio-casa { left: 26%; top: 70%; }
 
 /* Visitantes (NPCs): sólo los visitantes reciben clics */
 #npcs-visitantes {

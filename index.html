@@ -28,7 +28,7 @@
     <div id="contenedor-principal">
         <!-- Zona Central (Granja) -->
         <div id="zona-central">
-            <div id="granja"></div>
+            <div id="conjunto">
             <!-- Edificios (imágenes PNG; si falta el PNG se muestra el nombre) -->
             <div id="edificios">
                 <button id="edificio-mercado" class="edificio" title="Mercado">
@@ -39,6 +39,8 @@
                     <img src="assets/edificios/casa.png" alt="Casa" onerror="this.parentNode.classList.add('sin-imagen'); this.remove();">
                     <span>Casa</span>
                 </button>
+            </div>
+            <div id="granja"></div>
             </div>
             <!-- Visitantes (NPCs) que llegan con pedidos: los dibuja npcs.js -->
             <div id="npcs-visitantes"></div>
