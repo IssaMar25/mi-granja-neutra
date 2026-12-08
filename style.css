@@ -647,14 +647,8 @@ body.modo-hacha .arbol:not(.bloqueado) { cursor: pointer; }
     pointer-events: none;
     z-index: 1;
 }
-.arbol .tocon {
-    display: none;
-    border-radius: 50% / 40%;
-    background: radial-gradient(ellipse at 50% 40%, #e0a868 0 30%, #b9783f 31% 60%, #7a4a26 61%);
-    box-shadow: inset 0 -6px 0 #4e2f17, 0 4px 6px rgba(0, 0, 0, 0.5);
-}
-.arbol.talado .tocon { display: block; }
-.arbol.talado img { display: none; }
+/* Tocón: el árbol talado muestra sólo la mitad inferior de su dibujo */
+.arbol.talado { overflow: hidden; }
 #zona-visitantes {
     position: absolute;
     inset: 0;

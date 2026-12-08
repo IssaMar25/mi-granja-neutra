@@ -521,9 +521,6 @@ function renderArboles() {
             img.alt = `Árbol tier ${a.tier}`;
             img.onerror = () => { el.classList.add("sin-imagen"); img.remove(); };
             el.appendChild(img);
-            const tocon = document.createElement("div");
-            tocon.className = "tocon";
-            el.appendChild(tocon);
             el.addEventListener("click", () => { if (semillaSeleccionada === "hacha") talarArbol(a); });
             escenaDiv.appendChild(el);
         }
@@ -562,10 +559,13 @@ function aplicarPosicionesEdificios() {
         // Un tocón es más bajo: se apoya en la misma base que tenía el árbol
         const alto = st.talado ? a.h * ALTO_TOCON : a.h;
         colocar(el, p.x, p.y + (a.h - alto));
+        // Talado: la caja muestra sólo la parte baja del dibujo (el resto queda cortado)
+        el.style.height = st.talado ? `${alto * e.s}px` : "";
         const img = el.querySelector("img");
-        if (img) img.style.height = `${a.h * e.s}px`;
-        const tocon = el.querySelector(".tocon");
-        if (tocon) { tocon.style.width = `${a.h * ANCHO_TOCON * e.s}px`; tocon.style.height = `${alto * e.s}px`; }
+        if (img) {
+            img.style.height = `${a.h * e.s}px`;
+            img.style.marginTop = st.talado ? `${-(a.h - alto) * e.s}px` : "";
+        }
     }
 }
 window.addEventListener("resize", aplicarPosicionesEdificios);
@@ -576,8 +576,8 @@ window.addEventListener("resize", aplicarPosicionesEdificios);
 const GOLPES_PARA_TALAR = 3;
 const MADERA_POR_TIER = { 1: 10, 2: 5, 3: 8 };
 const TIEMPO_CRECER_ARBOL = 60000;
-const ALTO_TOCON = 0.3;   // fracción de la altura del árbol que ocupa el tocón
-const ANCHO_TOCON = 0.45;
+// El tocón es la mitad inferior del mismo dibujo del árbol (de la mitad del tronco a la raíz)
+const ALTO_TOCON = 0.5;
 let madera = 0;
 // Estado de cada árbol: talado, golpes dados y hora (ms) en que vuelve a crecer
 let estadoArboles = {};
