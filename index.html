@@ -20,6 +20,7 @@
         </div>
         <div class="hud-der">
             <button id="btnGuardar">💾</button>
+            <button id="btnMercado">🛒</button>
         </div>
     </div>
 
@@ -28,6 +29,7 @@
         <!-- Panel Izquierdo -->
         <div id="panel-izquierdo">
             <div class="icono-menu" id="menu-inicio">🏠</div>
+            <div class="icono-menu" id="menu-mercado">🛒</div>
             <div class="icono-menu" id="menu-misiones">📜</div>
             <div class="icono-menu" id="menu-ajustes">⚙️</div>
         </div>
@@ -61,9 +63,18 @@
 
         <!-- Panel Derecho (Dinámico) -->
         <div id="panel-derecho">
-            <h3 id="titulo-panel">Panel</h3>
+            <h3 id="titulo-panel">Mercado</h3>
             <div id="contenido-panel">
                 <p>Bienvenido. Selecciona una opción.</p>
+            </div>
+            <!-- Cuadros del mercado (encima del PNG image_9.png): inventario vendible -->
+            <div id="mercado-slots" class="oculto"></div>
+            <!-- Cuadros inferiores: pedidos especiales (pagados en tokens, pendiente) -->
+            <div id="pedidos-slots" class="oculto">
+                <button class="slot-pedido" disabled title="Pedidos especiales en tokens: próximamente">🪙</button>
+                <button class="slot-pedido" disabled title="Pedidos especiales en tokens: próximamente">🪙</button>
+                <button class="slot-pedido" disabled title="Pedidos especiales en tokens: próximamente">🪙</button>
+                <button class="slot-pedido" disabled title="Pedidos especiales en tokens: próximamente">🪙</button>
             </div>
             <button id="btnCerrarPanel" class="oculto">Cerrar</button>
         </div>

@@ -313,6 +313,50 @@ body {
 .dialogo-npc img { height: 140px; image-rendering: pixelated; }
 .dialogo-npc .frase { font-style: italic; }
 
+/* Cuadros del mercado: superpuestos sobre los huecos de image_9.png (436x768).
+   Porcentajes medidos sobre el PNG, así siguen al panel al cambiar de tamaño. */
+#mercado-slots {
+    position: absolute;
+    top: 29.7%;
+    left: 25.7%;
+    width: 52.8%;
+    height: 15.6%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 4%;
+}
+
+#pedidos-slots {
+    position: absolute;
+    top: 73.3%;
+    left: 29.4%;
+    width: 42.9%;
+    height: 10%;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 6%;
+}
+
+.slot-mercado, .slot-pedido {
+    background: transparent;
+    border: 0;
+    border-radius: 4px;
+    padding: 0;
+    color: #f0f0f0;
+    font-size: clamp(10px, 1vw, 14px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.1;
+}
+
+.slot-mercado:hover:not(:disabled) { background: rgba(255, 235, 59, 0.18); }
+.slot-mercado small { font-size: 0.8em; font-weight: bold; }
+.slot-mercado:disabled, .slot-pedido:disabled { cursor: default; opacity: 0.45; }
+
 /* Controles de Compra (abajo del todo) */
 #controles-compra {
     background-color: rgba(20, 20, 20, 0.85);

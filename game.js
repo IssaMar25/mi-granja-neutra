@@ -141,18 +141,73 @@ function tick() {
     if (cambios) { renderGranja(); guardarPartida(); }
 }
 
-// --- PANEL DERECHO (lo usan los visitantes para mostrar su pedido) ---
-function abrirPanel(titulo, contenidoHTML) {
-    document.getElementById("panel-derecho").style.display = "flex";
-    document.getElementById("titulo-panel").textContent = titulo;
-    document.getElementById("contenido-panel").innerHTML = contenidoHTML;
-    document.getElementById("btnCerrarPanel").classList.remove("oculto");
+// --- SISTEMA DE PANELES (MERCADO Y MISIONES) ---
+const MERCADO_SLOTS = 8; // cuadros de arriba en image_9.png
+
+function abrirPanel(titulo, contenidoHTML, esMercado = false) {
+    const panel = document.getElementById("panel-derecho");
+    const tituloEl = document.getElementById("titulo-panel");
+    const contenidoEl = document.getElementById("contenido-panel");
+    const btnCerrar = document.getElementById("btnCerrarPanel");
+
+    tituloEl.textContent = titulo;
+    contenidoEl.innerHTML = contenidoHTML;
+    // El mercado usa los cuadros del PNG; las misiones usan el texto
+    contenidoEl.classList.toggle("oculto", esMercado);
+    document.getElementById("mercado-slots").classList.toggle("oculto", !esMercado);
+    document.getElementById("pedidos-slots").classList.toggle("oculto", !esMercado);
+    btnCerrar.classList.remove("oculto");
+
+    // Asegurarse de que el panel sea visible
+    panel.style.display = "flex";
+}
+
+// Precio fijo por cosecha (antes cambiaba cada vez que se abría el mercado)
+function precioVenta(tipo) {
+    return SEMILLAS[tipo].ganancia;
+}
+
+function renderMercado() {
+    const cont = document.getElementById("mercado-slots");
+    const tipos = Object.keys(inventarioCosechas);
+    cont.innerHTML = "";
+    for (let i = 0; i < MERCADO_SLOTS; i++) {
+        const btn = document.createElement("button");
+        btn.className = "slot-mercado";
+        const tipo = tipos[i];
+        if (tipo) {
+            const precio = precioVenta(tipo);
+            btn.innerHTML = `<span>${SEMILLAS[tipo].cosecha}</span><small>x${inventarioCosechas[tipo]}</small>`;
+            btn.title = `Vender 1 por ${precio}💰`;
+            btn.addEventListener("click", () => vender(tipo, precio));
+        } else {
+            btn.disabled = true;
+        }
+        cont.appendChild(btn);
+    }
+}
+
+function abrirMercado() {
+    abrirPanel("Mercado", "", true);
+    renderMercado();
 }
 
 function cerrarPanel() {
-    document.getElementById("contenido-panel").innerHTML = "<p>Haz clic en un visitante para ver su pedido.</p>";
+    document.getElementById("contenido-panel").classList.remove("oculto");
+    document.getElementById("mercado-slots").classList.add("oculto");
+    document.getElementById("pedidos-slots").classList.add("oculto");
+    document.getElementById("contenido-panel").innerHTML = "<p>Bienvenido. Selecciona una opción.</p>";
     document.getElementById("titulo-panel").textContent = "Panel";
     document.getElementById("btnCerrarPanel").classList.add("oculto");
+}
+
+function vender(tipo, precio) {
+    if (inventarioCosechas[tipo] > 0) {
+        inventarioCosechas[tipo]--;
+        dinero += precio;
+        if (inventarioCosechas[tipo] === 0) delete inventarioCosechas[tipo];
+        actualizarHUD(); guardarPartida(); abrirMercado();
+    }
 }
 
 function guardarPartida() {
@@ -192,7 +247,9 @@ document.querySelectorAll(".slot").forEach(slot => {
     });
 });
 
+document.getElementById("menu-mercado").addEventListener("click", abrirMercado);
 document.getElementById("btnCerrarPanel").addEventListener("click", cerrarPanel);
+document.getElementById("btnMercado").addEventListener("click", abrirMercado);
 document.getElementById("btnGuardar").addEventListener("click", guardarPartida);
 
 document.getElementById("btnComprarBasica").addEventListener("click", () => {
