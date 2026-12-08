@@ -65,7 +65,7 @@ function crearElemento(v) {
     el.style.left = SLOTS_LLEGADA[v.slot].left;
     el.style.top = SLOTS_LLEGADA[v.slot].top;
     el.innerHTML = `
-        <div class="burbuja">${v.cantidad}× ${SEMILLAS[v.item].cosecha}</div>
+        <div class="burbuja">${v.cantidad}× ${imgSemilla(v.item, 3, "icono-cosecha")}</div>
         <img src="${RUTA_NPCS + v.personaje.ruta}" alt="${v.personaje.nombre}">
         <div class="barra-tiempo"><div></div></div>`;
     el.addEventListener("click", () => alternarGlobito(v));
@@ -102,7 +102,7 @@ function abrirGlobito(v) {
     g.className = "globito";
     g.innerHTML = `
         <p class="frase">"${v.personaje.frase}"</p>
-        <p>Pide: ${v.cantidad}× ${SEMILLAS[v.item].cosecha} (Tienes: ${inventarioCosechas[v.item] || 0})</p>
+        <p>Pide: ${v.cantidad}× ${imgSemilla(v.item, 3, "icono-cosecha")} (Tienes: ${inventarioCosechas[v.item] || 0})</p>
         <p>Recompensa: ${v.recompensa}💰 y 30 XP</p>
         <button class="btn-entregar" ${tiene ? "" : "disabled"}>${tiene ? "Entregar" : "Faltan cosechas"}</button>
         <button class="btn-despedir">Despedir</button>`;

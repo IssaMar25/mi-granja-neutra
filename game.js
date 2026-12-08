@@ -1,9 +1,19 @@
  const SEMILLAS = {
-    semilla_basica: { nombre: "Básica", coste: 10, tiempo: 10000, ganancia: 25, xp: 10, emoji: "🌱", cosecha: "🥕" },
-    semilla_rapida: { nombre: "Rápida", coste: 20, tiempo: 5000, ganancia: 40, xp: 15, emoji: "🌿", cosecha: "🥬" },
-    semilla_lenta: { nombre: "Lenta", coste: 50, tiempo: 30000, ganancia: 100, xp: 30, emoji: "🌳", cosecha: "🍎" },
-    semilla_maiz: { nombre: "Maíz", coste: 100, tiempo: 45000, ganancia: 200, xp: 50, emoji: "🌽", cosecha: "🌽" }
+    semilla_basica: { nombre: "Básica", coste: 10, tiempo: 10000, ganancia: 25, xp: 10, arte: "zanahoria" },
+    semilla_rapida: { nombre: "Rápida", coste: 20, tiempo: 5000, ganancia: 40, xp: 15, arte: "lechuga" },
+    semilla_lenta: { nombre: "Lenta", coste: 50, tiempo: 30000, ganancia: 100, xp: 30, arte: "manzano" },
+    semilla_maiz: { nombre: "Maíz", coste: 100, tiempo: 45000, ganancia: 200, xp: 50, arte: "maiz" }
 };
+
+// Imágenes de cada semilla en sus 3 fases (brote, crecimiento, madura).
+// Están en assets/semillas/celdas/<arte>-1.png, -2.png y -3.png.
+const RUTA_SEMILLAS = "assets/semillas/celdas/";
+function rutaSemilla(tipo, fase) {
+    return `${RUTA_SEMILLAS}${SEMILLAS[tipo].arte}-${fase}.png`;
+}
+function imgSemilla(tipo, fase, clase) {
+    return `<img class="${clase}" src="${rutaSemilla(tipo, fase)}" alt="" draggable="false">`;
+}
 
 let dinero = 500; // Empezamos con más para probar
 let nivel = 1;
@@ -80,10 +90,10 @@ function renderGranja() {
             if (p.estado === "sembrada") {
                 div.classList.add("sembrada");
                 div.title = "Necesita agua: usa la regadera 💧";
-                div.textContent = SEMILLAS[p.tipo].emoji;
+                div.innerHTML = imgSemilla(p.tipo, 1, "sprite-semilla");
             }
-            else if (p.estado === "creciendo") div.textContent = SEMILLAS[p.tipo].emoji;
-            else if (p.estado === "lista") div.textContent = SEMILLAS[p.tipo].cosecha;
+            else if (p.estado === "creciendo") div.innerHTML = imgSemilla(p.tipo, 2, "sprite-semilla");
+            else if (p.estado === "lista") div.innerHTML = imgSemilla(p.tipo, 3, "sprite-semilla");
         }
         
         div.addEventListener("click", () => clickParcela(index));
@@ -230,7 +240,7 @@ function renderMercado() {
         const tipo = tipos[i];
         if (tipo) {
             const precio = precioVenta(tipo);
-            btn.innerHTML = `<span>${SEMILLAS[tipo].cosecha}</span><small>x${inventarioCosechas[tipo]}</small>`;
+            btn.innerHTML = `<span>${imgSemilla(tipo, 3, "icono-cosecha")}</span><small>x${inventarioCosechas[tipo]}</small>`;
             btn.title = `Vender 1 por ${precio}💰`;
             btn.addEventListener("click", () => vender(tipo, precio));
         } else {
