@@ -92,13 +92,15 @@ body {
 /* Granja - Ajustada para que no se salga */
 #granja {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    grid-template-rows: repeat(7, 1fr);
+    grid-template-columns: repeat(7, 11.1%);
+    grid-template-rows: repeat(7, 11.4%);
+    justify-content: center;
+    align-content: center;
     gap: 0;
     background: url("assets/parcelas.png") center / 100% 100% no-repeat;
     image-rendering: crisp-edges;
     image-rendering: pixelated;
-    padding: 9% 10.8%;
+    padding: 0;
     width: 100%;
     max-width: 550px; /* Tamaño máximo controlado */
     max-height: calc(100% - 100px); /* Deja espacio para la hotbar */
