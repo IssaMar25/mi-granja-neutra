@@ -278,6 +278,7 @@ body {
 }
 
 .edificio {
+    position: relative; /* se desplaza con la herramienta ✋ */
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -289,6 +290,8 @@ body {
 }
 
 .edificio:hover { background: none; filter: brightness(1.1); }
+body.modo-mano .edificio { cursor: grab; }
+body.modo-mano .edificio.arrastrando { cursor: grabbing; z-index: 5; }
 .edificio span {
     margin-top: 4px;
     font-size: 13px;

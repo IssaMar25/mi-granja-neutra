@@ -15,6 +15,8 @@ let parcelas = [];
 let inventarioSemillas = { semilla_basica: 5, semilla_rapida: 0, semilla_lenta: 0, semilla_maiz: 0 };
 let inventarioCosechas = {};
 let semillaSeleccionada = "semilla_basica";
+// Desplazamiento de cada edificio (px) respecto a su lugar por defecto
+let posicionesEdificios = { mercado: { dx: 0, dy: 0 }, casa: { dx: 0, dy: 0 } };
 
 const granjaDiv = document.getElementById("granja");
 const dineroSpan = document.getElementById("dinero");
@@ -56,6 +58,7 @@ function renderGranja() {
 }
 
 function renderHotbar() {
+    document.body.classList.toggle("modo-mano", semillaSeleccionada === "mano");
     Object.keys(SEMILLAS).forEach(tipo => {
         const cantSpan = document.getElementById(`cant-${tipo}`);
         if (cantSpan) cantSpan.textContent = inventarioSemillas[tipo] || 0;
@@ -93,6 +96,7 @@ function ganarXP(cantidad) {
 }
 
 function clickParcela(index) {
+    if (semillaSeleccionada === "mano") return; // la mano mueve edificios, no siembra
     const p = parcelas[index];
     
     if (p.bloqueada) {
@@ -212,8 +216,16 @@ function vender(tipo, precio) {
 }
 
 function guardarPartida() {
-    const estado = { dinero, nivel, xp, xpMax, energia, energiaMax, parcelas, inventarioSemillas, inventarioCosechas, semillaSeleccionada };
+    const estado = { dinero, nivel, xp, xpMax, energia, energiaMax, parcelas, inventarioSemillas, inventarioCosechas, semillaSeleccionada, posicionesEdificios };
     localStorage.setItem("miGranjaNeutra", JSON.stringify(estado));
+}
+
+function aplicarPosicionesEdificios() {
+    for (const id of ["mercado", "casa"]) {
+        const el = document.getElementById(`edificio-${id}`);
+        el.style.left = `${posicionesEdificios[id].dx}px`;
+        el.style.top = `${posicionesEdificios[id].dy}px`;
+    }
 }
 
 function cargarPartida() {
@@ -232,12 +244,14 @@ function cargarPartida() {
         inventarioSemillas = estado.inventarioSemillas || { semilla_basica: 5, semilla_rapida: 0, semilla_lenta: 0, semilla_maiz: 0 };
         inventarioCosechas = estado.inventarioCosechas || {};
         semillaSeleccionada = estado.semillaSeleccionada || "semilla_basica";
+        posicionesEdificios = estado.posicionesEdificios || posicionesEdificios;
     } else {
         initParcelas();
     }
     renderGranja();
     renderHotbar();
     actualizarHUD();
+    aplicarPosicionesEdificios();
 }
 
 // Eventos
@@ -250,8 +264,11 @@ document.querySelectorAll(".slot").forEach(slot => {
 
 document.getElementById("btnCerrarPanel").addEventListener("click", cerrarPanel);
 document.getElementById("btnMercado").addEventListener("click", abrirMercado);
-document.getElementById("edificio-mercado").addEventListener("click", abrirMercado);
+document.getElementById("edificio-mercado").addEventListener("click", () => {
+    if (semillaSeleccionada !== "mano") abrirMercado();
+});
 document.getElementById("edificio-casa").addEventListener("click", () => {
+    if (semillaSeleccionada === "mano") return;
     abrirPanel("Casa", "<p>Próximamente: aquí podrás construir tus casitas.</p>");
 });
 document.getElementById("btnGuardar").addEventListener("click", guardarPartida);
